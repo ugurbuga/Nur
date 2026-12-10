@@ -1,0 +1,37 @@
+<resources>
+    <string name="calendar">Takvim</string>
+    <string name="yearly_calendar">Yıllık takvim</string>
+    <string name="monthly_calendar">Aylık Takvim</string>
+    <string name="islamic_days">Dini Günler</string>
+    <string name="qibla">Kıble</string>
+    <string name="previous_month">Önceki Ay</string>
+    <string name="next_month">Sonraki Ay</string>
+    <string name="select_month">AY SEÇİN</string>
+    <string name="month_days_count">%1$d gün</string>
+    <string name="day_column">Gün</string>
+    <string name="table_scroll_note">Vakitler için tabloyu kaydırın · “—” Veri yok</string>
+    <string name="calendar_info_note">Vakitler seçili şehre ve tarihe göre değişir.</string>
+
+    <!-- Weekday Short Names -->
+    <string name="day_mon">Pzt</string>
+    <string name="day_tue">Sal</string>
+    <string name="day_wed">Çar</string>
+    <string name="day_thu">Per</string>
+    <string name="day_fri">Cum</string>
+    <string name="day_sat">Cmt</string>
+    <string name="day_sun">Paz</string>
+
+    <!-- Month Names -->
+    <string name="month_january">Ocak</string>
+    <string name="month_february">Şubat</string>
+    <string name="month_march">Mart</string>
+    <string name="month_april">Nisan</string>
+    <string name="month_may">Mayıs</string>
+    <string name="month_june">Haziran</string>
+    <string name="month_july">Temmuz</string>
+    <string name="month_august">Ağustos</string>
+    <string name="month_september">Eylül</string>
+    <string name="month_october">Ekim</string>
+    <string name="month_november">Kasım</string>
+    <string name="month_december">Aralık</string>
+</resources>

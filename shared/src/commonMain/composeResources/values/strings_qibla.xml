@@ -1,0 +1,30 @@
+<resources>
+    <string name="qibla_direction">QIBLA DIRECTION</string>
+    <string name="southeast">Southeast</string>
+    <string name="cardinal_north">N</string>
+    <string name="cardinal_south">S</string>
+    <string name="cardinal_west">W</string>
+    <string name="cardinal_east">E</string>
+    <string name="target_label">TARGET</string>
+    <string name="target_kaaba">Kaaba, Mecca</string>
+    <string name="estimated_distance">ESTIMATED DISTANCE</string>
+    <string name="measurement_tip_title">For a more accurate reading</string>
+    <string name="measurement_tip_body">Hold your phone flat and away from metal objects.</string>
+    <string name="default_location">Istanbul, Turkey</string>
+    <string name="sample_location">Sample location</string>
+    <string name="gps_location">GPS Location</string>
+    <string name="tap_for_location_permission">Tap for location permission</string>
+    <string name="permission_denied_message">Cannot be displayed because you did not grant permission</string>
+    <string name="permission_rationale">We need location permission to calculate Qibla direction and distance.</string>
+    <string name="grant_permission">Grant Location Permission</string>
+    <string name="direction_north">North</string>
+    <string name="direction_northeast">Northeast</string>
+    <string name="direction_east">East</string>
+    <string name="direction_southeast">Southeast</string>
+    <string name="direction_south">South</string>
+    <string name="direction_southwest">Southwest</string>
+    <string name="direction_west">West</string>
+    <string name="direction_northwest">Northwest</string>
+    <string name="distance_format">%1$s km</string>
+    <string name="coordinates_format">Latitude: %1$s°, Longitude: %2$s°</string>
+</resources>

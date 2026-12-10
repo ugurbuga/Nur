@@ -1,0 +1,9 @@
+<resources>
+    <string name="settings">Ayarlar</string>
+    <string name="location">Konum</string>
+    <string name="select_location">Konum Seç</string>
+    <string name="notifications">Bildirimler</string>
+    <string name="light_theme">Açık Tema</string>
+    <string name="dark_theme">Koyu Tema</string>
+    <string name="system_theme">Sistem Teması</string>
+</resources>

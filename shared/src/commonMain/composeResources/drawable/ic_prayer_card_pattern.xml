@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+  <!-- Bottom-Right Pattern (Centered at 100, 100) -->
+  <path
+      android:pathData="M100,10 L125,75 L190,100 L125,125 L100,190 L75,125 L10,100 L75,75 Z"
+      android:strokeColor="#75AD92"
+      android:strokeAlpha="0.18"
+      android:strokeWidth="1.5"
+      android:fillColor="#00000000"/>
+  <!-- Perfectly centered inner star -->
+  <path
+      android:pathData="M100,55 L112.5,87.5 L145,100 L112.5,112.5 L100,145 L87.5,112.5 L55,100 L87.5,87.5 Z"
+      android:strokeColor="#75AD92"
+      android:strokeAlpha="0.15"
+      android:strokeWidth="1"
+      android:fillColor="#00000000"/>
+  <circle
+      android:cx="100"
+      android:cy="100"
+      android:r="70"
+      android:strokeColor="#75AD92"
+      android:strokeAlpha="0.12"
+      android:strokeWidth="1"/>
+  <circle
+      android:cx="100"
+      android:cy="100"
+      android:r="40"
+      android:strokeColor="#75AD92"
+      android:strokeAlpha="0.1"
+      android:strokeWidth="1"/>
+
+</vector>

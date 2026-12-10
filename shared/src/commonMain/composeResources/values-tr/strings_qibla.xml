@@ -1,0 +1,30 @@
+<resources>
+    <string name="qibla_direction">KİBLE YÖNÜ</string>
+    <string name="southeast">Güneydoğu</string>
+    <string name="cardinal_north">K</string>
+    <string name="cardinal_south">G</string>
+    <string name="cardinal_west">B</string>
+    <string name="cardinal_east">D</string>
+    <string name="target_label">HEDEF</string>
+    <string name="target_kaaba">Kâbe, Mekke</string>
+    <string name="estimated_distance">TAHMİNİ MESAFE</string>
+    <string name="measurement_tip_title">Daha doğru bir ölçüm için</string>
+    <string name="measurement_tip_body">Telefonu düz tutun ve metal eşyalardan uzaklaşın.</string>
+    <string name="default_location">İstanbul, Türkiye</string>
+    <string name="sample_location">Örnek konum</string>
+    <string name="gps_location">GPS Konumu</string>
+    <string name="tap_for_location_permission">Konum izni için dokun</string>
+    <string name="permission_denied_message">İzin vermediğiniz için gösterilemiyor</string>
+    <string name="permission_rationale">Kıble yönünü ve mesafeyi hesaplayabilmek için konum iznine ihtiyacımız var.</string>
+    <string name="grant_permission">Konum İzni Ver</string>
+    <string name="direction_north">Kuzey</string>
+    <string name="direction_northeast">Kuzeydoğu</string>
+    <string name="direction_east">Doğu</string>
+    <string name="direction_southeast">Güneydoğu</string>
+    <string name="direction_south">Güney</string>
+    <string name="direction_southwest">Güneybatı</string>
+    <string name="direction_west">Batı</string>
+    <string name="direction_northwest">Kuzeybatı</string>
+    <string name="distance_format">%1$s km</string>
+    <string name="coordinates_format">Enlem: %1$s°, Boylam: %2$s°</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="quran">Quran</string>
+    <string name="quran_reading">Quran Reading</string>
+    <string name="continue_reading">Continue Reading</string>
+    <string name="surah">Surah</string>
+    <string name="surah_label">SURAH</string>
+    <string name="juz">Juz</string>
+    <string name="page">Page</string>
+    <string name="verses">ayahs</string>
+    <string name="meccan">Meccan</string>
+    <string name="medinan">Medinan</string>
+    <string name="revelation_info">%1$s period · %2$d ayahs</string>
+    <string name="arabic">Arabic</string>
+    <string name="quran_transliteration">Pronunciation</string>
+    <string name="quran_translation">Translation</string>
+    <string name="listen_surah">Listen to %1$s</string>
+    <string name="listen_full_surah">Listen from start to finish</string>
+    <string name="previous_surah">PREVIOUS SURAH</string>
+    <string name="next_surah">NEXT SURAH</string>
+</resources>

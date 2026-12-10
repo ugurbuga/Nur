@@ -1,0 +1,20 @@
+<resources>
+    <string name="quran">Kur'an</string>
+    <string name="quran_reading">Kur'an okuma</string>
+    <string name="continue_reading">Okumaya Devam Et</string>
+    <string name="surah">Süre</string>
+    <string name="surah_label">SURE</string>
+    <string name="juz">Cüz</string>
+    <string name="page">Sayfa</string>
+    <string name="verses">ayet</string>
+    <string name="meccan">Mekke</string>
+    <string name="medinan">Medine</string>
+    <string name="revelation_info">%1$s dönemi · %2$d ayet</string>
+    <string name="arabic">Arapça</string>
+    <string name="quran_transliteration">Okunuş</string>
+    <string name="quran_translation">Meal</string>
+    <string name="listen_surah">%1$s dinle</string>
+    <string name="listen_full_surah">Sureyi baştan sona dinle</string>
+    <string name="previous_surah">ÖNCEKİ SURE</string>
+    <string name="next_surah">SONRAKİ SURE</string>
+</resources>
