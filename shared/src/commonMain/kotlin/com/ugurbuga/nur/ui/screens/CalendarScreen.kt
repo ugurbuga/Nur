@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
@@ -136,15 +138,7 @@ fun CalendarScreen(
                 daysInSelectedMonth = daysInSelectedMonth
             )
 
-            Text(
-                text = stringResource(Res.string.table_scroll_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
             CalendarInfoBannerCard()
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
@@ -342,7 +336,6 @@ fun ColumnScope.PrayerScheduleTable(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             val tableHorizontalScrollState = rememberScrollState()
-            val tableVerticalScrollState = rememberScrollState()
 
             Column(
                 modifier = Modifier
@@ -382,13 +375,11 @@ fun ColumnScope.PrayerScheduleTable(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(tableVerticalScrollState),
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
-                    for (dayNum in 1..daysInSelectedMonth) {
+                    items((1..daysInSelectedMonth).toList(), key = { it }) { dayNum ->
                         val dayStr = if (dayNum < 10) "0$dayNum" else "$dayNum"
                         val monthStr = if (uiState.currentMonth < 10) "0${uiState.currentMonth}" else "${uiState.currentMonth}"
                         val targetDateKisa = "$dayStr.$monthStr.${uiState.currentYear}"
