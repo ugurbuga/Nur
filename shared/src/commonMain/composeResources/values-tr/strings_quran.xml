@@ -17,4 +17,11 @@
     <string name="listen_full_surah">Sureyi baştan sona dinle</string>
     <string name="previous_surah">ÖNCEKİ SURE</string>
     <string name="next_surah">SONRAKİ SURE</string>
+    <string name="surahs_title">Sureler</string>
+    <string name="surahs_subtitle">Sureleri okuyun veya dinleyin.</string>
+    <string name="search_surah_or_dua">Sure veya dua ara</string>
+    <string name="featured_surah">ÖNE ÇIKAN SURE</string>
+    <string name="read_or_listen_verses">%1$d ayet · Oku veya dinle</string>
+    <string name="surahs_count_format">%1$d sure</string>
+    <string name="verses_count_format">%1$d ayet</string>
 </resources>

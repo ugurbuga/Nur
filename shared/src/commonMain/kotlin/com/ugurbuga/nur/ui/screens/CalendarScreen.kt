@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -113,333 +114,377 @@ fun CalendarScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Top Bar: "Yıllık takvim" title + Calendar Icon Button
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(Res.string.yearly_calendar),
-                    fontFamily = cormorantFont,
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 32.sp
-                )
+            CalendarTopBar(cormorantFont = cormorantFont)
 
-                Surface(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .size(40.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    IconButton(onClick = {}) {
-                        Icon(
-                            imageVector = Icons.Default.CalendarMonth,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
+            MonthSelectorGridHeader(currentYear = uiState.currentYear)
 
-            // Month Selector Header: "AY SEÇİN" / "2026"
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(Res.string.select_month),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Text(
-                        text = "${uiState.currentYear}",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                    )
-                }
-            }
+            MonthSelectorGrid(
+                currentMonth = uiState.currentMonth,
+                onMonthSelect = onMonthSelect
+            )
 
-            // 4x3 Month Selector Grid (Ocak..Aralık)
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(135.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                items(12) { index ->
-                    val mNum = index + 1
-                    val isSelected = mNum == uiState.currentMonth
-                    val mName = stringResource(getMonthNameResource(mNum))
+            SelectedMonthHeader(
+                monthName = monthName,
+                daysInSelectedMonth = daysInSelectedMonth,
+                locationName = uiState.locationName,
+                cormorantFont = cormorantFont,
+                onLocationClick = { showLocationSheet = true }
+            )
 
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(38.dp)
-                            .noRippleClickable { onMonthSelect(mNum) },
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (isSelected) Color(0xFFA5EDC9) else MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(
-                            width = 0.5.dp,
-                            color = if (isSelected) Color(0xFFA5EDC9) else MaterialTheme.colorScheme.outlineVariant
-                        )
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = mName,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isSelected) Color(0xFF0B1310) else MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-            }
+            PrayerScheduleTable(
+                uiState = uiState,
+                daysInSelectedMonth = daysInSelectedMonth
+            )
 
-            // Selected Month Header & Location Dropdown Pill
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = monthName,
-                        fontFamily = cormorantFont,
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 26.sp
-                    )
-                    Text(
-                        text = stringResource(Res.string.month_days_count, daysInSelectedMonth),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 3.dp)
-                    )
-                }
-
-                // Location Selection Pill (Shared Location Display)
-                Surface(
-                    modifier = Modifier.noRippleClickable { showLocationSheet = true },
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = uiState.locationName.ifBlank { "İstanbul" },
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-            }
-
-            // Prayer Schedule Table Container (Independently Scrollable with weight(1f))
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    val tableHorizontalScrollState = rememberScrollState()
-                    val tableVerticalScrollState = rememberScrollState()
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .horizontalScroll(tableHorizontalScrollState)
-                    ) {
-                        // Fixed Table Header Row
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                    shape = RoundedCornerShape(10.dp)
-                                )
-                                .padding(vertical = 8.dp, horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.day_column),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 10.5.sp,
-                                maxLines = 1,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.width(52.dp)
-                            )
-
-                            Spacer(modifier = Modifier.weight(1f))
-
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(text = stringResource(Res.string.imsak), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                Text(text = stringResource(Res.string.sunrise), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                Text(text = stringResource(Res.string.dhuhr), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                Text(text = stringResource(Res.string.asr), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                Text(text = stringResource(Res.string.maghrib), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                Text(text = stringResource(Res.string.isha), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(4.dp))
-
-                        // Table Data Rows (Independently Scrollable)
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .verticalScroll(tableVerticalScrollState),
-                            verticalArrangement = Arrangement.spacedBy(0.dp)
-                        ) {
-                            for (dayNum in 1..daysInSelectedMonth) {
-                                val dayStr = if (dayNum < 10) "0$dayNum" else "$dayNum"
-                                val monthStr = if (uiState.currentMonth < 10) "0${uiState.currentMonth}" else "${uiState.currentMonth}"
-                                val targetDateKisa = "$dayStr.$monthStr.${uiState.currentYear}"
-
-                                val prayerItem = uiState.monthlyPrayerTimes.firstOrNull { it.MiladiTarihKisa == targetDateKisa }
-                                val isToday = targetDateKisa == uiState.todayDateStr
-
-                                val dayOfWeekOrdinal = remember(uiState.currentYear, uiState.currentMonth, dayNum) {
-                                    try {
-                                        LocalDate(uiState.currentYear, uiState.currentMonth, dayNum).dayOfWeek.ordinal
-                                    } catch (_: Exception) {
-                                        0
-                                    }
-                                }
-                                val dayOfWeekStr = stringResource(getDayOfWeekResource(dayOfWeekOrdinal))
-
-                                val rowBgColor = when {
-                                    isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-                                    dayNum % 2 == 0 -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
-                                    else -> Color.Transparent
-                                }
-
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(4.dp),
-                                    color = rowBgColor
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(vertical = 7.dp, horizontal = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = "$dayStr $dayOfWeekStr",
-                                            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
-                                            fontSize = 11.sp,
-                                            maxLines = 1,
-                                            color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.width(52.dp)
-                                        )
-
-                                        Spacer(modifier = Modifier.weight(1f))
-
-                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            val dashFallback = "—"
-                                            val cellTextColor = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                            val cellFontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
-
-                                            Text(text = prayerItem?.Imsak?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                            Text(text = prayerItem?.Gunes?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                            Text(text = prayerItem?.Ogle?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                            Text(text = prayerItem?.Ikindi?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                            Text(text = prayerItem?.Aksam?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                            Text(text = prayerItem?.Yatsi?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                        }
-                                    }
-                                }
-
-                                if (dayNum < daysInSelectedMonth) {
-                                    HorizontalDivider(
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
-                                        thickness = 0.5.dp
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Table Legend Note
             Text(
                 text = stringResource(Res.string.table_scroll_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Calendar Info Banner Card (Matching Mockup 5)
+            CalendarInfoBannerCard()
+
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+fun CalendarTopBar(cormorantFont: FontFamily) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(Res.string.yearly_calendar),
+            fontFamily = cormorantFont,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            fontSize = 32.sp
+        )
+
+        Surface(
+            modifier = Modifier
+                .clip(CircleShape)
+                .size(40.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            IconButton(onClick = {}) {
+                Icon(
+                    imageVector = Icons.Default.CalendarMonth,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun MonthSelectorGridHeader(currentYear: Int) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(Res.string.select_month),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surfaceVariant
+        ) {
+            Text(
+                text = "$currentYear",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun MonthSelectorGrid(
+    currentMonth: Int,
+    onMonthSelect: (Int) -> Unit
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(4),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(135.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        items(12) { index ->
+            val mNum = index + 1
+            val isSelected = mNum == currentMonth
+            val mName = stringResource(getMonthNameResource(mNum))
+
             Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(38.dp)
+                    .noRippleClickable { onMonthSelect(mNum) },
+                shape = RoundedCornerShape(12.dp),
+                color = if (isSelected) Color(0xFFA5EDC9) else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(
+                    width = 0.5.dp,
+                    color = if (isSelected) Color(0xFFA5EDC9) else MaterialTheme.colorScheme.outlineVariant
+                )
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = mName,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isSelected) Color(0xFF0B1310) else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SelectedMonthHeader(
+    monthName: String,
+    daysInSelectedMonth: Int,
+    locationName: String,
+    cormorantFont: FontFamily,
+    onLocationClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = monthName,
+                fontFamily = cormorantFont,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 26.sp
+            )
+            Text(
+                text = stringResource(Res.string.month_days_count, daysInSelectedMonth),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 3.dp)
+            )
+        }
+
+        Surface(
+            modifier = Modifier.noRippleClickable(onLocationClick),
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = locationName.ifBlank { stringResource(Res.string.default_city) },
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ColumnScope.PrayerScheduleTable(
+    uiState: CalendarUiState,
+    daysInSelectedMonth: Int
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val tableHorizontalScrollState = rememberScrollState()
+            val tableVerticalScrollState = rememberScrollState()
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .horizontalScroll(tableHorizontalScrollState)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        .padding(vertical = 8.dp, horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
                     Text(
-                        text = stringResource(Res.string.calendar_info_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = stringResource(Res.string.day_column),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.5.sp,
+                        maxLines = 1,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.width(52.dp)
                     )
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(text = stringResource(Res.string.imsak), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                        Text(text = stringResource(Res.string.sunrise), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                        Text(text = stringResource(Res.string.dhuhr), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                        Text(text = stringResource(Res.string.asr), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                        Text(text = stringResource(Res.string.maghrib), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                        Text(text = stringResource(Res.string.isha), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(tableVerticalScrollState),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    for (dayNum in 1..daysInSelectedMonth) {
+                        val dayStr = if (dayNum < 10) "0$dayNum" else "$dayNum"
+                        val monthStr = if (uiState.currentMonth < 10) "0${uiState.currentMonth}" else "${uiState.currentMonth}"
+                        val targetDateKisa = "$dayStr.$monthStr.${uiState.currentYear}"
+
+                        val prayerItem = uiState.monthlyPrayerTimes.firstOrNull { it.MiladiTarihKisa == targetDateKisa }
+                        val isToday = targetDateKisa == uiState.todayDateStr
+
+                        val dayOfWeekOrdinal = remember(uiState.currentYear, uiState.currentMonth, dayNum) {
+                            try {
+                                LocalDate(uiState.currentYear, uiState.currentMonth, dayNum).dayOfWeek.ordinal
+                            } catch (_: Exception) {
+                                0
+                            }
+                        }
+                        val dayOfWeekStr = stringResource(getDayOfWeekResource(dayOfWeekOrdinal))
+
+                        val rowBgColor = when {
+                            isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                            dayNum % 2 == 0 -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
+                            else -> Color.Transparent
+                        }
+
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(4.dp),
+                            color = rowBgColor
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(vertical = 7.dp, horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "$dayStr $dayOfWeekStr",
+                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                                    fontSize = 11.sp,
+                                    maxLines = 1,
+                                    color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.width(52.dp)
+                                )
+
+                                Spacer(modifier = Modifier.weight(1f))
+
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    val dashFallback = "—"
+                                    val cellTextColor = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                    val cellFontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
+
+                                    Text(text = prayerItem?.Imsak?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.Gunes?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.Ogle?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.Ikindi?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.Aksam?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.Yatsi?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                }
+                            }
+                        }
+
+                        if (dayNum < daysInSelectedMonth) {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
+                                thickness = 0.5.dp
+                            )
+                        }
+                    }
                 }
             }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.height(24.dp))
+@Composable
+fun CalendarInfoBannerCard() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = stringResource(Res.string.calendar_info_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

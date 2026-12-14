@@ -7,4 +7,12 @@
     <string name="view_all">Tümünü gör</string>
     <string name="search">Ara</string>
     <string name="category">Kategori</string>
+    <string name="select_country">Ülke Seçin</string>
+    <string name="select_city_suffix">%1$s - Şehir Seçin</string>
+    <string name="select_district_suffix">%1$s - İlçe Seçin</string>
+    <string name="search_country">Ülke ara...</string>
+    <string name="search_city">Şehir ara...</string>
+    <string name="search_district">İlçe ara...</string>
+    <string name="back">Geri</string>
+    <string name="clear">Temizle</string>
 </resources>

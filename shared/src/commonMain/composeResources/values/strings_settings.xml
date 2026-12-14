@@ -6,4 +6,12 @@
     <string name="light_theme">Light Theme</string>
     <string name="dark_theme">Dark Theme</string>
     <string name="system_theme">System Theme</string>
+    <string name="appearance_theme">Appearance Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="location_and_region">Location &amp; Region</string>
+    <string name="developer_tools">Developer Tools</string>
+    <string name="inspecto_subtitle">Network &amp; log inspector</string>
+    <string name="previo_subtitle">Component catalog</string>
 </resources>

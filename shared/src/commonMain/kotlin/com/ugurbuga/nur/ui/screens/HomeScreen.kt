@@ -160,8 +160,8 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
     val cormorantFont = getCormorantFontFamily()
 
-    var showLocationSheet by remember(uiState.selectedDistrictId) {
-        mutableStateOf(uiState.selectedDistrictId.isNullOrEmpty())
+    var showLocationSheet by remember {
+        mutableStateOf(false)
     }
 
     var nextPrayerInfo by remember(prayerTimes, tomorrowPrayerTimes) {
@@ -306,7 +306,7 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Ezan vakitlerini görebilmek için lütfen bir konum seçin.",
+                            text = stringResource(Res.string.select_location_prompt_msg),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -500,7 +500,7 @@ fun HomeScreen(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = uiState.dailyVerse?.reference ?: "Bakara 2:255",
+                                    text = uiState.dailyVerse?.reference ?: stringResource(Res.string.default_verse_reference),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -539,7 +539,7 @@ fun HomeScreen(
                                 }
 
                                 Text(
-                                    text = dailyVerseTranslation?.let { "“$it”" } ?: "“Allah, kendisinden başka ilah olmayandır.”",
+                                    text = dailyVerseTranslation?.let { "“$it”" } ?: stringResource(Res.string.default_verse_translation),
                                     fontFamily = cormorantFont,
                                     fontSize = 22.sp,
                                     fontWeight = FontWeight.Normal,
@@ -747,9 +747,25 @@ fun HomeScreenDarkPreview() {
     }
 }
 
-@Preview(name = "Home Screen Tomorrow Mode")
+@Preview(name = "Home Screen No Location Light")
 @Composable
-fun HomeScreenTomorrowPreview() {
+fun HomeScreenNoLocationLightPreview() {
+    NurTheme(darkTheme = false) {
+        HomeScreen(uiState = HomeUiState(selectedDistrictId = null))
+    }
+}
+
+@Preview(name = "Home Screen No Location Dark")
+@Composable
+fun HomeScreenNoLocationDarkPreview() {
+    NurTheme(darkTheme = true) {
+        HomeScreen(uiState = HomeUiState(selectedDistrictId = null))
+    }
+}
+
+@Preview(name = "Home Screen Tomorrow Light")
+@Composable
+fun HomeScreenTomorrowLightPreview() {
     val sampleToday = PrayerTimeItem(
         MiladiTarihKisa = "08.12.2026",
         MiladiTarihUzun = "08 Aralık 2026 Salı",
@@ -762,7 +778,45 @@ fun HomeScreenTomorrowPreview() {
         Aksam = "05:00",
         Yatsi = "06:00",
         KibleSaati = "11:01",
-        AyinSekliURL = "http://ezanvakti.emushaf.net/images/ayin-sekli/08.gif"
+        AyinSekliURL = ""
+    )
+    val sampleTomorrow = sampleToday.copy(
+        MiladiTarihKisa = "09.12.2026",
+        MiladiTarihUzun = "09 Aralık 2026 Çarşamba",
+        Imsak = "06:38",
+        Gunes = "08:10",
+        Ogle = "13:02",
+        Ikindi = "15:23",
+        Aksam = "17:44",
+        Yatsi = "19:10"
+    )
+    val sampleState = HomeUiState(
+        locationName = "İstanbul, Fatih",
+        selectedDistrictId = "9541",
+        todayPrayerTimes = sampleToday,
+        tomorrowPrayerTimes = sampleTomorrow
+    )
+    NurTheme(darkTheme = false) {
+        HomeScreen(uiState = sampleState)
+    }
+}
+
+@Preview(name = "Home Screen Tomorrow Dark")
+@Composable
+fun HomeScreenTomorrowDarkPreview() {
+    val sampleToday = PrayerTimeItem(
+        MiladiTarihKisa = "08.12.2026",
+        MiladiTarihUzun = "08 Aralık 2026 Salı",
+        HicriTarihKisa = "18-06-1448",
+        HicriTarihUzun = "Cemaziyelevvel 1448",
+        Imsak = "01:00",
+        Gunes = "02:00",
+        Ogle = "03:00",
+        Ikindi = "04:00",
+        Aksam = "05:00",
+        Yatsi = "06:00",
+        KibleSaati = "11:01",
+        AyinSekliURL = ""
     )
     val sampleTomorrow = sampleToday.copy(
         MiladiTarihKisa = "09.12.2026",

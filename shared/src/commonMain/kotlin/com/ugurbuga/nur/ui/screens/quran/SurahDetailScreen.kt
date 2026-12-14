@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -21,8 +22,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -66,17 +67,9 @@ import com.ugurbuga.nur.ui.components.noRippleClickable
 import com.ugurbuga.nur.ui.theme.NurTheme
 import com.ugurbuga.nur.ui.theme.QuranLargeStyle
 import com.ugurbuga.nur.ui.theme.getCormorantFontFamily
+import com.ugurbuga.nur.util.AudioPlayer
 import com.ugurbuga.nur.util.rememberAudioPlayer
-import nur.shared.generated.resources.Res
-import nur.shared.generated.resources.arabic
-import nur.shared.generated.resources.listen_surah
-import nur.shared.generated.resources.next_surah
-import nur.shared.generated.resources.previous_surah
-import nur.shared.generated.resources.quran_reading
-import nur.shared.generated.resources.quran_translation
-import nur.shared.generated.resources.quran_transliteration
-import nur.shared.generated.resources.revelation_info
-import nur.shared.generated.resources.surah_label
+import nur.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 val surahNamesMap = mapOf(
@@ -114,7 +107,7 @@ val englishSurahNamesMap = mapOf(
     26 to "Ash-Shu'araa", 27 to "An-Naml", 28 to "Al-Qasas", 29 to "Al-Ankaboot", 30 to "Ar-Room",
     31 to "Luqman", 32 to "As-Sajda", 33 to "Al-Ahzaab", 34 to "Saba", 35 to "Faatir",
     36 to "Yaseen", 37 to "As-Saaffaat", 38 to "Saad", 39 to "Az-Zumar", 40 to "Ghafir",
-    41 to "Fussilat", 42 to "Ash-Shura", 43 to "Az-Zukhruf", 44 to "Ad-Dukhaan", 45 to "Al-Jaathiya",
+    41 to "Fussilet", 42 to "Ash-Shura", 43 to "Az-Zukhruf", 44 to "Ad-Dukhaan", 45 to "Al-Jaathiya",
     46 to "Al-Ahqaf", 47 to "Muhammad", 48 to "Al-Fath", 49 to "Al-Hujuraat", 50 to "Qaaf",
     51 to "Adh-Dhaariyat", 52 to "At-Tur", 53 to "An-Najm", 54 to "Al-Qamar", 55 to "Ar-Rahmaan",
     56 to "Al-Waaqia", 57 to "Al-Hadid", 58 to "Al-Mujaadila", 59 to "Al-Hashr", 60 to "Al-Mumtahana",
@@ -211,386 +204,492 @@ fun SurahDetailScreen(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Top Bar: Back Button, Title "Kur'an okuma", Bookmark Button
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .size(40.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
+            SurahDetailTopBar(onBack = onBack)
 
-                Text(
-                    text = stringResource(Res.string.quran_reading),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Surface(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .size(40.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    IconButton(onClick = {}) {
-                        Icon(
-                            imageVector = Icons.Default.BookmarkBorder,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-
-            // Surah Header Banner (Locale-aware Surah Name)
             val currentSurahName = getSurahDisplayName(detail.surah.number, detail.surah.englishName)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = "${formatNumber(detail.surah.number)} / ${stringResource(Res.string.surah_label)}",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = currentSurahName,
-                        fontFamily = cormorantFont,
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 36.sp
-                    )
-                    Text(
-                        text = stringResource(
-                            Res.string.revelation_info,
-                            detail.surah.revelationType,
-                            detail.surah.numberOfAyahs
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+            SurahHeaderBanner(
+                surah = detail.surah,
+                currentSurahName = currentSurahName,
+                cormorantFont = cormorantFont
+            )
 
-                Text(
-                    text = detail.surah.arabicName,
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFFD9B77A),
-                    fontSize = 38.sp
+            LayerControlChipsRow(
+                showArabic = showArabic,
+                onToggleArabic = { showArabic = !showArabic },
+                arabicFontSize = arabicFontSize,
+                onArabicFontSizeChange = { arabicFontSize = it },
+                showTransliteration = showTransliteration,
+                onToggleTransliteration = { showTransliteration = !showTransliteration },
+                transliterationFontSize = transliterationFontSize,
+                onTransliterationFontSizeChange = { transliterationFontSize = it },
+                showTranslation = showTranslation,
+                onToggleTranslation = { showTranslation = !showTranslation },
+                translationFontSize = translationFontSize,
+                onTranslationFontSizeChange = { translationFontSize = it }
+            )
+
+            AyahReaderCard(
+                detail = detail,
+                listState = listState,
+                activePlayingIndex = activePlayingIndex,
+                showArabic = showArabic,
+                showTransliteration = showTransliteration,
+                showTranslation = showTranslation,
+                arabicFontSize = arabicFontSize,
+                transliterationFontSize = transliterationFontSize,
+                translationFontSize = translationFontSize,
+                audioPlayer = audioPlayer,
+                onPlayAyah = { idx -> playAyahAtIndex(idx) },
+                onStopAudio = { activePlayingIndex = null }
+            )
+
+            AudioPlayerCard(
+                currentSurahName = currentSurahName,
+                isPlaying = activePlayingIndex != null,
+                onTogglePlayAll = { togglePlayAll() }
+            )
+
+            SurahNavigationButtons(
+                hasPrev = hasPrev,
+                prevNumber = prevNumber,
+                hasNext = hasNext,
+                nextNumber = nextNumber,
+                cormorantFont = cormorantFont,
+                audioPlayer = audioPlayer,
+                onStopAudio = { activePlayingIndex = null },
+                onSurahSelected = onSurahSelected
+            )
+        }
+    }
+}
+
+@Composable
+fun SurahDetailTopBar(onBack: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            modifier = Modifier
+                .clip(CircleShape)
+                .size(40.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(Res.string.back),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp)
                 )
             }
+        }
 
-            // Individual Layer Chips with Embedded Font Size Controls for EACH layer
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                LayerChipWithSize(
-                    title = stringResource(Res.string.arabic),
-                    isSelected = showArabic,
-                    onToggle = { showArabic = !showArabic },
-                    fontSize = arabicFontSize,
-                    onFontSizeChange = { arabicFontSize = it },
-                    minSize = 18f,
-                    maxSize = 44f
-                )
-                LayerChipWithSize(
-                    title = stringResource(Res.string.quran_transliteration),
-                    isSelected = showTransliteration,
-                    onToggle = { showTransliteration = !showTransliteration },
-                    fontSize = transliterationFontSize,
-                    onFontSizeChange = { transliterationFontSize = it },
-                    minSize = 11f,
-                    maxSize = 28f
-                )
-                LayerChipWithSize(
-                    title = stringResource(Res.string.quran_translation),
-                    isSelected = showTranslation,
-                    onToggle = { showTranslation = !showTranslation },
-                    fontSize = translationFontSize,
-                    onFontSizeChange = { translationFontSize = it },
-                    minSize = 11f,
-                    maxSize = 30f
+        Text(
+            text = stringResource(Res.string.quran_reading),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Surface(
+            modifier = Modifier
+                .clip(CircleShape)
+                .size(40.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            IconButton(onClick = {}) {
+                Icon(
+                    imageVector = Icons.Default.BookmarkBorder,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp)
                 )
             }
+        }
+    }
+}
 
-            // Ayah Reader Card (PRESERVING User's Custom Card Layout)
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                LazyColumn(
-                    state = listState,
+@Composable
+fun SurahHeaderBanner(
+    surah: Surah,
+    currentSurahName: String,
+    cormorantFont: androidx.compose.ui.text.font.FontFamily
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = "${formatNumber(surah.number)} / ${stringResource(Res.string.surah_label)}",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = currentSurahName,
+                fontFamily = cormorantFont,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 36.sp
+            )
+            Text(
+                text = stringResource(
+                    Res.string.revelation_info,
+                    surah.revelationType,
+                    surah.numberOfAyahs
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Text(
+            text = surah.arabicName,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFFD9B77A),
+            fontSize = 38.sp
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LayerControlChipsRow(
+    showArabic: Boolean,
+    onToggleArabic: () -> Unit,
+    arabicFontSize: Float,
+    onArabicFontSizeChange: (Float) -> Unit,
+    showTransliteration: Boolean,
+    onToggleTransliteration: () -> Unit,
+    transliterationFontSize: Float,
+    onTransliterationFontSizeChange: (Float) -> Unit,
+    showTranslation: Boolean,
+    onToggleTranslation: () -> Unit,
+    translationFontSize: Float,
+    onTranslationFontSizeChange: (Float) -> Unit
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        LayerChipWithSize(
+            title = stringResource(Res.string.arabic),
+            isSelected = showArabic,
+            onToggle = onToggleArabic,
+            fontSize = arabicFontSize,
+            onFontSizeChange = onArabicFontSizeChange,
+            minSize = 18f,
+            maxSize = 44f
+        )
+        LayerChipWithSize(
+            title = stringResource(Res.string.quran_transliteration),
+            isSelected = showTransliteration,
+            onToggle = onToggleTransliteration,
+            fontSize = transliterationFontSize,
+            onFontSizeChange = onTransliterationFontSizeChange,
+            minSize = 11f,
+            maxSize = 28f
+        )
+        LayerChipWithSize(
+            title = stringResource(Res.string.quran_translation),
+            isSelected = showTranslation,
+            onToggle = onToggleTranslation,
+            fontSize = translationFontSize,
+            onFontSizeChange = onTranslationFontSizeChange,
+            minSize = 11f,
+            maxSize = 30f
+        )
+    }
+}
+
+@Composable
+fun ColumnScope.AyahReaderCard(
+    detail: SurahDetail,
+    listState: LazyListState,
+    activePlayingIndex: Int?,
+    showArabic: Boolean,
+    showTransliteration: Boolean,
+    showTranslation: Boolean,
+    arabicFontSize: Float,
+    transliterationFontSize: Float,
+    translationFontSize: Float,
+    audioPlayer: AudioPlayer,
+    onPlayAyah: (Int) -> Unit,
+    onStopAudio: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            itemsIndexed(detail.ayahs) { index, ayah ->
+                val isPlayingThisAyah = activePlayingIndex == index
+
+                Surface(
                     modifier = Modifier
-                        .fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .fillMaxWidth()
+                        .noRippleClickable {
+                            if (isPlayingThisAyah) {
+                                audioPlayer.stop()
+                                onStopAudio()
+                            } else {
+                                onPlayAyah(index)
+                            }
+                        },
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (isPlayingThisAyah) MaterialTheme.colorScheme.primaryContainer.copy(
+                        alpha = 0.5f
+                    ) else Color.Transparent
                 ) {
-                    itemsIndexed(detail.ayahs) { index, ayah ->
-                        val isPlayingThisAyah = activePlayingIndex == index
-
-                        Surface(
+                    Box {
+                        Text(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 4.dp),
+                            text = "${ayah.numberInSurah}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .noRippleClickable {
-                                    if (isPlayingThisAyah) {
-                                        audioPlayer.stop()
-                                        activePlayingIndex = null
-                                    } else {
-                                        playAyahAtIndex(index)
-                                    }
-                                },
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (isPlayingThisAyah) MaterialTheme.colorScheme.primaryContainer.copy(
-                                alpha = 0.5f
-                            ) else Color.Transparent
+                                .padding(12.dp)
                         ) {
-                            Box {
-                                // Verse Number Badge
-                                Text(
-                                    modifier = Modifier.align(Alignment.TopCenter)
-                                        .padding(top = 4.dp),
-                                    text = "${ayah.numberInSurah}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp)
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 4.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        // Arabic Text (Right-aligned)
-                                        if (showArabic) {
-                                            Text(
-                                                text = ayah.arabicText,
-                                                style = QuranLargeStyle.copy(fontSize = arabicFontSize.sp),
-                                                color = if (isPlayingThisAyah) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                                textAlign = TextAlign.End,
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                if (showArabic) {
+                                    Text(
+                                        text = ayah.arabicText,
+                                        style = QuranLargeStyle.copy(fontSize = arabicFontSize.sp),
+                                        color = if (isPlayingThisAyah) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                        textAlign = TextAlign.End,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
 
-                                        // Transliteration / Latin Script (Left-aligned)
-                                        if (showTransliteration && ayah.transliteration.isNotBlank()) {
-                                            Text(
-                                                text = ayah.transliteration,
-                                                style = MaterialTheme.typography.bodyMedium.copy(
-                                                    fontSize = transliterationFontSize.sp
-                                                ),
-                                                fontStyle = FontStyle.Italic,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                textAlign = TextAlign.Start,
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
+                                if (showTransliteration && ayah.transliteration.isNotBlank()) {
+                                    Text(
+                                        text = ayah.transliteration,
+                                        style = MaterialTheme.typography.bodyMedium.copy(
+                                            fontSize = transliterationFontSize.sp
+                                        ),
+                                        fontStyle = FontStyle.Italic,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        textAlign = TextAlign.Start,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
 
-                                        // Translation / Meal (Left-aligned)
-                                        if (showTranslation) {
-                                            val translationText =
-                                                ayah.turkishTranslation.ifBlank { ayah.englishTranslation }
-                                            if (translationText.isNotBlank()) {
-                                                Text(
-                                                    text = translationText,
-                                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                                        fontSize = translationFontSize.sp
-                                                    ),
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    textAlign = TextAlign.Start,
-                                                    modifier = Modifier.fillMaxWidth()
-                                                )
-                                            }
-                                        }
+                                if (showTranslation) {
+                                    val translationText =
+                                        ayah.turkishTranslation.ifBlank { ayah.englishTranslation }
+                                    if (translationText.isNotBlank()) {
+                                        Text(
+                                            text = translationText,
+                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                fontSize = translationFontSize.sp
+                                            ),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Start,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
                                     }
                                 }
                             }
                         }
-
-                        if (index < detail.ayahs.size - 1) {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                                thickness = 0.5.dp
-                            )
-                        }
                     }
                 }
-            }
 
-            // Bottom Audio Player Card with Animated Audio Waveform
+                if (index < detail.ayahs.size - 1) {
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                        thickness = 0.5.dp
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AudioPlayerCard(
+    currentSurahName: String,
+    isPlaying: Boolean,
+    onTogglePlayAll: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFFA5EDC9),
+                    modifier = Modifier.size(44.dp)
+                ) {
+                    IconButton(onClick = onTogglePlayAll) {
+                        Icon(
+                            imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            tint = Color(0xFF0B1310),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = stringResource(Res.string.listen_surah, currentSurahName),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    AudioWaveformIndicator(isPlaying = isPlaying)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SurahNavigationButtons(
+    hasPrev: Boolean,
+    prevNumber: Int,
+    hasNext: Boolean,
+    nextNumber: Int,
+    cormorantFont: androidx.compose.ui.text.font.FontFamily,
+    audioPlayer: AudioPlayer,
+    onStopAudio: () -> Unit,
+    onSurahSelected: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (hasPrev) {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier
+                    .weight(1f)
+                    .noRippleClickable {
+                        audioPlayer.stop()
+                        onStopAudio()
+                        onSurahSelected(prevNumber)
+                    },
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = Color(0xFFA5EDC9),
-                            modifier = Modifier.size(44.dp)
-                        ) {
-                            IconButton(onClick = { togglePlayAll() }) {
-                                Icon(
-                                    imageVector = if (activePlayingIndex != null) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                    contentDescription = null,
-                                    tint = Color(0xFF0B1310),
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                        }
-
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.listen_surah, currentSurahName),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            // Animated Audio Waveform Bar
-                            AudioWaveformIndicator(isPlaying = activePlayingIndex != null)
-                        }
+                    Icon(
+                        imageVector = Icons.Default.ChevronLeft,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(Res.string.previous_surah),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = getSurahDisplayName(prevNumber),
+                            fontFamily = cormorantFont,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
             }
+        }
 
-            // Dual Previous & Next Surah Navigation Buttons
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+        if (hasNext) {
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .noRippleClickable {
+                        audioPlayer.stop()
+                        onStopAudio()
+                        onSurahSelected(nextNumber)
+                    },
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                if (hasPrev) {
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .noRippleClickable {
-                                audioPlayer.stop()
-                                activePlayingIndex = null
-                                onSurahSelected(prevNumber)
-                            },
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.ChevronLeft,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = stringResource(Res.string.previous_surah),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = getSurahDisplayName(prevNumber),
-                                    fontFamily = cormorantFont,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(Res.string.next_surah),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = getSurahDisplayName(nextNumber),
+                            fontFamily = cormorantFont,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
-                }
-
-                if (hasNext) {
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .noRippleClickable {
-                                audioPlayer.stop()
-                                activePlayingIndex = null
-                                onSurahSelected(nextNumber)
-                            },
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = stringResource(Res.string.next_surah),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = getSurahDisplayName(nextNumber),
-                                    fontFamily = cormorantFont,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                            Icon(
-                                imageVector = Icons.Default.ChevronRight,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
         }
@@ -733,7 +832,7 @@ fun formatNumber(num: Int): String {
 @Composable
 fun SurahDetailLightPreview() {
     val sampleDetail = SurahDetail(
-        surah = Surah(1, "الفَاتِحَة", "Fâtiha", "Açılış", 7, "Mekke"),
+        surah = Surah(1, "الفَاتِحَة", "Al-Faatiha", "Fâtiha", 7, "Mekke"),
         ayahs = listOf(
             Ayah(
                 1,
@@ -760,7 +859,7 @@ fun SurahDetailLightPreview() {
 @Composable
 fun SurahDetailDarkPreview() {
     val sampleDetail = SurahDetail(
-        surah = Surah(1, "الفَاتِحَة", "Fâtiha", "Açılış", 7, "Mekke"),
+        surah = Surah(1, "الفَاتِحَة", "Al-Faatiha", "Fâtiha", 7, "Mekke"),
         ayahs = listOf(
             Ayah(
                 1,

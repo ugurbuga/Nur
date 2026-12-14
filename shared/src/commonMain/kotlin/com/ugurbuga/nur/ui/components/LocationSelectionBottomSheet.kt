@@ -23,6 +23,8 @@ import com.ugurbuga.nur.data.model.District
 import com.ugurbuga.nur.ui.theme.NurTheme
 import com.ugurbuga.nur.ui.viewmodel.LocationSelectionUiState
 import com.ugurbuga.nur.ui.viewmodel.LocationSelectionViewModel
+import nur.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LocationSelectionBottomSheet(
@@ -88,17 +90,17 @@ fun LocationSelectionBottomSheetContent(
                         IconButton(onClick = onBackStep) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Geri",
+                                contentDescription = stringResource(Res.string.back),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
                     Text(
                         text = when (uiState.step) {
-                            1 -> "Ülke Seçin"
-                            2 -> "${uiState.selectedCountry?.UlkeAdi ?: ""} - Şehir Seçin"
-                            3 -> "${uiState.selectedCity?.SehirAdi ?: ""} - İlçe Seçin"
-                            else -> "Konum Seçin"
+                            1 -> stringResource(Res.string.select_country)
+                            2 -> stringResource(Res.string.select_city_suffix, uiState.selectedCountry?.UlkeAdi ?: "")
+                            3 -> stringResource(Res.string.select_district_suffix, uiState.selectedCity?.SehirAdi ?: "")
+                            else -> stringResource(Res.string.select_location)
                         },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
@@ -115,9 +117,9 @@ fun LocationSelectionBottomSheetContent(
                 placeholder = {
                     Text(
                         text = when (uiState.step) {
-                            1 -> "Ülke ara..."
-                            2 -> "Şehir ara..."
-                            else -> "İlçe ara..."
+                            1 -> stringResource(Res.string.search_country)
+                            2 -> stringResource(Res.string.search_city)
+                            else -> stringResource(Res.string.search_district)
                         }
                     )
                 },
@@ -131,7 +133,7 @@ fun LocationSelectionBottomSheetContent(
                 trailingIcon = {
                     if (uiState.searchQuery.isNotEmpty()) {
                         IconButton(onClick = { onSearchQueryChange("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Temizle")
+                            Icon(Icons.Default.Clear, contentDescription = stringResource(Res.string.clear))
                         }
                     }
                 },

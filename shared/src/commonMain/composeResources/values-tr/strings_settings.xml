@@ -6,4 +6,12 @@
     <string name="light_theme">Açık Tema</string>
     <string name="dark_theme">Koyu Tema</string>
     <string name="system_theme">Sistem Teması</string>
+    <string name="appearance_theme">Görünüm Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="location_and_region">Konum ve Bölge</string>
+    <string name="developer_tools">Geliştirici Araçları</string>
+    <string name="inspecto_subtitle">Ağ ve log denetimi</string>
+    <string name="previo_subtitle">Bileşen kataloğu</string>
 </resources>
