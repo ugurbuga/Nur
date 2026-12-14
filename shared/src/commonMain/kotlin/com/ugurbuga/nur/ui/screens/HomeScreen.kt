@@ -277,107 +277,156 @@ fun HomeScreen(
                 }
             }
 
-            // Hero Next Prayer Card (Dark Emerald Gradient with Nested Arches SVG Background touching right & bottom edges)
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
-                color = Color.Unspecified
-            ) {
-                Box(
+            if (uiState.selectedDistrictId.isNullOrEmpty()) {
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(
-                                    Color(0xFF0F362A),
-                                    Color(0xFF1B6B55),
-                                    Color(0xFF267A62)
-                                )
-                            ),
-                            shape = RoundedCornerShape(28.dp)
-                        )
+                        .noRippleClickable { showLocationSheet = true },
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    // Nested Arches SVG Artwork touching bottom and right edges
-                    Image(
-                        painter = painterResource(Res.drawable.ic_nested_arches),
-                        contentDescription = null,
+                    Column(
                         modifier = Modifier
-                            .size(180.dp)
-                            .align(Alignment.BottomEnd)
-                    )
-
-                    // Content Box with padding
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(44.dp)
+                        )
+                        Text(
+                            text = stringResource(Res.string.select_location),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Ezan vakitlerini görebilmek için lütfen bir konum seçin.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        Button(
+                            onClick = { showLocationSheet = true },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.select_location),
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                    }
+                }
+            } else {
+                // Hero Next Prayer Card (Dark Emerald Gradient with Nested Arches SVG Background touching right & bottom edges)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(28.dp),
+                    color = Color.Unspecified
+                ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp)
+                            .background(
+                                brush = Brush.horizontalGradient(
+                                    colors = listOf(
+                                        Color(0xFF0F362A),
+                                        Color(0xFF1B6B55),
+                                        Color(0xFF267A62)
+                                    )
+                                ),
+                                shape = RoundedCornerShape(28.dp)
+                            )
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        // Nested Arches SVG Artwork touching bottom and right edges
+                        Image(
+                            painter = painterResource(Res.drawable.ic_nested_arches),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(180.dp)
+                                .align(Alignment.BottomEnd)
+                        )
+
+                        // Content Box with padding
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp)
                         ) {
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.weight(1f)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = stringResource(Res.string.next_prayer).uppercase(),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White.copy(alpha = 0.7f),
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = stringResource(nextPrayerInfo.nameRes),
-                                    fontFamily = cormorantFont,
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White,
-                                    fontSize = 42.sp
-                                )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.weight(1f)
                                 ) {
                                     Text(
-                                        text = formatSecondsToCountdown(nextPrayerInfo.remainingSeconds),
-                                        style = MaterialTheme.typography.displayLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White,
-                                        fontSize = 32.sp
+                                        text = stringResource(Res.string.next_prayer).uppercase(),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Color.White.copy(alpha = 0.7f),
+                                        fontWeight = FontWeight.SemiBold
                                     )
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = Color(0xFF1D382F)
+                                    Text(
+                                        text = stringResource(nextPrayerInfo.nameRes),
+                                        fontFamily = cormorantFont,
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White,
+                                        fontSize = 42.sp
+                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         Text(
-                                            text = nextPrayerInfo.timeText,
-                                            style = MaterialTheme.typography.labelMedium,
+                                            text = formatSecondsToCountdown(nextPrayerInfo.remainingSeconds),
+                                            style = MaterialTheme.typography.displayLarge,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF65B99A),
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                            color = Color.White,
+                                            fontSize = 32.sp
                                         )
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = Color(0xFF1D382F)
+                                        ) {
+                                            Text(
+                                                text = nextPrayerInfo.timeText,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFF65B99A),
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                            )
+                                        }
                                     }
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = stringResource(Res.string.time_to_prayer),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.White.copy(alpha = 0.7f)
+                                    )
+                                    HorizontalDivider(
+                                        color = Color.White.copy(alpha = 0.3f),
+                                        thickness = 1.dp,
+                                        modifier = Modifier
+                                            .width(160.dp)
+                                            .padding(vertical = 2.dp)
+                                    )
+                                    Text(
+                                        text = prayerTimes?.MiladiTarihUzun ?: "",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.White
+                                    )
                                 }
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = stringResource(Res.string.time_to_prayer),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.7f)
-                                )
-                                HorizontalDivider(
-                                    color = Color.White.copy(alpha = 0.3f),
-                                    thickness = 1.dp,
-                                    modifier = Modifier
-                                        .width(160.dp)
-                                        .padding(vertical = 2.dp)
-                                )
-                                Text(
-                                    text = prayerTimes?.MiladiTarihUzun ?: "18 Eylül 2026, Cuma",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color.White
-                                )
                             }
                         }
                     }
@@ -482,8 +531,15 @@ fun HomeScreen(
                                     Spacer(modifier = Modifier.height(4.dp))
                                 }
 
+                                val isTurkish = androidx.compose.ui.text.intl.Locale.current.language.startsWith("tr", ignoreCase = true)
+                                val dailyVerseTranslation = if (isTurkish) {
+                                    uiState.dailyVerse?.turkishText?.ifBlank { uiState.dailyVerse?.englishText }
+                                } else {
+                                    uiState.dailyVerse?.englishText?.ifBlank { uiState.dailyVerse?.turkishText }
+                                }
+
                                 Text(
-                                    text = uiState.dailyVerse?.turkishText?.let { "“$it”" } ?: "“Allah, kendisinden başka ilah olmayandır.”",
+                                    text = dailyVerseTranslation?.let { "“$it”" } ?: "“Allah, kendisinden başka ilah olmayandır.”",
                                     fontFamily = cormorantFont,
                                     fontSize = 22.sp,
                                     fontWeight = FontWeight.Normal,

@@ -11,6 +11,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+fun normalizeForSearch(text: String): String {
+    if (text.isEmpty()) return ""
+    val sb = StringBuilder()
+    for (char in text) {
+        val mapped = when (char) {
+            'â', 'Â', 'a', 'A' -> 'a'
+            'î', 'Î', 'i', 'İ', 'ı', 'I' -> 'i'
+            'û', 'Û', 'u', 'Ü', 'ü', 'U' -> 'u'
+            'ş', 'Ş', 's', 'S' -> 's'
+            'ç', 'Ç', 'c', 'C' -> 'c'
+            'ğ', 'Ğ', 'g', 'G' -> 'g'
+            'ö', 'Ö', 'o', 'O' -> 'o'
+            '-', '\'', '’', ' ', '`' -> ' '
+            else -> char.lowercaseChar()
+        }
+        sb.append(mapped)
+    }
+    return sb.toString().replace("\\s+".toRegex(), " ").trim()
+}
+
 data class QuranUiState(
     val surahs: List<Surah> = emptyList(),
     val lastRead: LastReadPosition? = null,
@@ -21,10 +41,12 @@ data class QuranUiState(
 ) {
     val filteredSurahs: List<Surah>
         get() = if (searchQuery.isBlank()) surahs else {
-            surahs.filter {
-                it.englishName.contains(searchQuery, ignoreCase = true) ||
-                        it.translationName.contains(searchQuery, ignoreCase = true) ||
-                        it.number.toString() == searchQuery
+            val normalizedQuery = normalizeForSearch(searchQuery)
+            surahs.filter { surah ->
+                surah.number.toString() == searchQuery.trim() ||
+                        normalizeForSearch(surah.translationName).contains(normalizedQuery) ||
+                        normalizeForSearch(surah.englishName).contains(normalizedQuery) ||
+                        normalizeForSearch(surah.arabicName).contains(normalizedQuery)
             }
         }
 }

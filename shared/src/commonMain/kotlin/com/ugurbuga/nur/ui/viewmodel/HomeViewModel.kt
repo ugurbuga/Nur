@@ -17,6 +17,8 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 
 data class HomeUiState(
     val locationName: String = "",
@@ -25,7 +27,6 @@ data class HomeUiState(
     val tomorrowPrayerTimes: PrayerTimeItem? = null,
     val monthlyPrayerTimes: List<PrayerTimeItem> = emptyList(),
     val dailyVerse: DailyContent? = null,
-    val dailyDua: DailyContent? = null,
     val isLoading: Boolean = false
 )
 
@@ -35,6 +36,7 @@ class HomeViewModel(
 ) : ViewModel() {
 
     private val settings = LocalSettings()
+    private val jsonFormatter = Json { ignoreUnknownKeys = true; isLenient = true }
 
     private val _uiState = MutableStateFlow(
         HomeUiState(
@@ -75,24 +77,73 @@ class HomeViewModel(
         val todayStr = try { getTodayFormatted() } catch (e: Exception) { "" }
         val tomorrowStr = try { getTomorrowFormatted() } catch (e: Exception) { "" }
 
-        val todayItem = times.firstOrNull { it.MiladiTarihKisa == todayStr } ?: times.firstOrNull()
-        val tomorrowItem = times.firstOrNull { it.MiladiTarihKisa == tomorrowStr } ?: times.getOrNull(1)
+        val todayItem = times.firstOrNull { it.MiladiTarihKisa == todayStr }
+        val tomorrowItem = times.firstOrNull { it.MiladiTarihKisa == tomorrowStr }
 
         return Pair(todayItem, tomorrowItem)
     }
 
-    fun loadData() {
+    private fun loadCachedTimes(districtId: String): List<PrayerTimeItem> {
+        val cachedStr = settings.getString("cached_prayer_times_$districtId")
+        if (cachedStr.isNullOrEmpty()) return emptyList()
+        return try {
+            jsonFormatter.decodeFromString(ListSerializer(PrayerTimeItem.serializer()), cachedStr)
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun saveCachedTimes(districtId: String, times: List<PrayerTimeItem>) {
+        if (times.isEmpty()) return
+        try {
+            val jsonStr = jsonFormatter.encodeToString(ListSerializer(PrayerTimeItem.serializer()), times)
+            settings.putString("cached_prayer_times_$districtId", jsonStr)
+        } catch (_: Exception) {}
+    }
+
+    fun loadData(forceRefresh: Boolean = false) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
             val districtId = settings.getString("selected_district_id")
             val locName = settings.getString("selected_location_name") ?: ""
-            _uiState.value = _uiState.value.copy(selectedDistrictId = districtId, locationName = locName)
 
-            val times = if (!districtId.isNullOrEmpty()) repository.getPrayerTimes(districtId) else emptyList()
-            val (todayItem, tomorrowItem) = findTodayAndTomorrow(times)
+            // 1. Check if location is selected
+            if (districtId.isNullOrEmpty()) {
+                _uiState.value = _uiState.value.copy(
+                    selectedDistrictId = null,
+                    locationName = "",
+                    todayPrayerTimes = null,
+                    tomorrowPrayerTimes = null,
+                    monthlyPrayerTimes = emptyList(),
+                    isLoading = false
+                )
+                return@launch
+            }
+
+            _uiState.value = _uiState.value.copy(
+                selectedDistrictId = districtId,
+                locationName = locName,
+                isLoading = true
+            )
+
+            // 2. Check cached prayer times
+            var times = loadCachedTimes(districtId)
+            var (todayItem, tomorrowItem) = findTodayAndTomorrow(times)
+
+            // 3. Check if cached data has both today AND tomorrow items. If either is missing, fetch from API!
+            val needsNetworkFetch = forceRefresh || times.isEmpty() || todayItem == null || tomorrowItem == null
+
+            if (needsNetworkFetch) {
+                val apiTimes = repository.getPrayerTimes(districtId)
+                if (apiTimes.isNotEmpty()) {
+                    times = apiTimes
+                    saveCachedTimes(districtId, times)
+                    val updatedPairs = findTodayAndTomorrow(times)
+                    todayItem = updatedPairs.first
+                    tomorrowItem = updatedPairs.second
+                }
+            }
 
             val dynamicVerse = quranRepository.fetchDailyVerse()
-            val dynamicDua = quranRepository.fetchDailyDua()
 
             _uiState.value = _uiState.value.copy(
                 locationName = locName,
@@ -101,7 +152,6 @@ class HomeViewModel(
                 todayPrayerTimes = todayItem,
                 tomorrowPrayerTimes = tomorrowItem,
                 dailyVerse = dynamicVerse,
-                dailyDua = dynamicDua,
                 isLoading = false
             )
         }
@@ -109,11 +159,25 @@ class HomeViewModel(
 
     fun selectLocation(districtId: String, name: String) {
         viewModelScope.launch {
+            val oldDistrictId = settings.getString("selected_district_id")
+            if (!oldDistrictId.isNullOrEmpty()) {
+                settings.putString("cached_prayer_times_$oldDistrictId", "")
+            }
+
             settings.putString("selected_district_id", districtId)
             settings.putString("selected_location_name", name)
 
-            _uiState.value = _uiState.value.copy(isLoading = true, selectedDistrictId = districtId, locationName = name)
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                selectedDistrictId = districtId,
+                locationName = name,
+                todayPrayerTimes = null,
+                tomorrowPrayerTimes = null,
+                monthlyPrayerTimes = emptyList()
+            )
+
             val times = repository.getPrayerTimes(districtId)
+            saveCachedTimes(districtId, times)
             val (todayItem, tomorrowItem) = findTodayAndTomorrow(times)
 
             _uiState.value = _uiState.value.copy(

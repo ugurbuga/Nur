@@ -1,7 +1,6 @@
 package com.ugurbuga.nur.ui.screens.calendar
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -13,10 +12,6 @@ fun CalendarRoute(
     viewModel: CalendarViewModel = viewModel { CalendarViewModel() }
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
-    LaunchedEffect(Unit) {
-        viewModel.loadData()
-    }
 
     CalendarScreen(
         uiState = uiState,

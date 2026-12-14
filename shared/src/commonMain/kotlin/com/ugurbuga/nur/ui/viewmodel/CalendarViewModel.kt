@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 
 data class CalendarUiState(
     val yearlyPrayerTimes: List<PrayerTimeItem> = emptyList(),
@@ -31,6 +33,8 @@ class CalendarViewModel(
 ) : ViewModel() {
 
     private val settings = LocalSettings()
+    private val jsonFormatter = Json { ignoreUnknownKeys = true; isLenient = true }
+
     private val _uiState = MutableStateFlow(
         CalendarUiState(
             locationName = settings.getString("selected_location_name") ?: ""
@@ -62,22 +66,52 @@ class CalendarViewModel(
         }
     }
 
-    fun loadData() {
+    private fun loadCachedYearlyTimes(districtId: String): List<PrayerTimeItem> {
+        val cachedStr = settings.getString("cached_yearly_prayer_times_$districtId")
+        if (cachedStr.isNullOrEmpty()) return emptyList()
+        return try {
+            jsonFormatter.decodeFromString(ListSerializer(PrayerTimeItem.serializer()), cachedStr)
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun saveCachedYearlyTimes(districtId: String, times: List<PrayerTimeItem>) {
+        if (times.isEmpty()) return
+        try {
+            val jsonStr = jsonFormatter.encodeToString(ListSerializer(PrayerTimeItem.serializer()), times)
+            settings.putString("cached_yearly_prayer_times_$districtId", jsonStr)
+        } catch (_: Exception) {}
+    }
+
+    fun loadData(forceRefresh: Boolean = false) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
             val districtId = settings.getString("selected_district_id")
             val locName = settings.getString("selected_location_name") ?: ""
+
             if (districtId.isNullOrEmpty()) {
                 _uiState.value = _uiState.value.copy(
                     yearlyPrayerTimes = emptyList(),
                     monthlyPrayerTimes = emptyList(),
                     selectedItem = null,
-                    locationName = locName,
+                    locationName = "",
                     isLoading = false
                 )
                 return@launch
             }
-            val times = repository.getYearlyPrayerTimes(districtId)
+
+            _uiState.value = _uiState.value.copy(isLoading = true, locationName = locName)
+
+            var times = loadCachedYearlyTimes(districtId)
+            val needsFetch = forceRefresh || times.isEmpty()
+
+            if (needsFetch) {
+                val apiTimes = repository.getYearlyPrayerTimes(districtId)
+                if (apiTimes.isNotEmpty()) {
+                    times = apiTimes
+                    saveCachedYearlyTimes(districtId, times)
+                }
+            }
 
             val updatedState = _uiState.value.copy(
                 yearlyPrayerTimes = times,
@@ -89,9 +123,14 @@ class CalendarViewModel(
     }
 
     fun selectLocation(districtId: String, name: String) {
+        val oldDistrictId = settings.getString("selected_district_id")
+        if (!oldDistrictId.isNullOrEmpty()) {
+            settings.putString("cached_yearly_prayer_times_$oldDistrictId", "")
+        }
+
         settings.putString("selected_district_id", districtId)
         settings.putString("selected_location_name", name)
-        loadData()
+        loadData(forceRefresh = true)
     }
 
     private fun filterCurrentMonth(state: CalendarUiState): CalendarUiState {
