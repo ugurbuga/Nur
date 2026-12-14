@@ -393,7 +393,7 @@ fun ColumnScope.PrayerScheduleTable(
                         val monthStr = if (uiState.currentMonth < 10) "0${uiState.currentMonth}" else "${uiState.currentMonth}"
                         val targetDateKisa = "$dayStr.$monthStr.${uiState.currentYear}"
 
-                        val prayerItem = uiState.monthlyPrayerTimes.firstOrNull { it.MiladiTarihKisa == targetDateKisa }
+                        val prayerItem = uiState.monthlyPrayerTimes.firstOrNull { it.gregorianDateShort == targetDateKisa }
                         val isToday = targetDateKisa == uiState.todayDateStr
 
                         val dayOfWeekOrdinal = remember(uiState.currentYear, uiState.currentMonth, dayNum) {
@@ -436,12 +436,12 @@ fun ColumnScope.PrayerScheduleTable(
                                     val cellTextColor = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                     val cellFontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
 
-                                    Text(text = prayerItem?.Imsak?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                    Text(text = prayerItem?.Gunes?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                    Text(text = prayerItem?.Ogle?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                    Text(text = prayerItem?.Ikindi?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                    Text(text = prayerItem?.Aksam?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                    Text(text = prayerItem?.Yatsi?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.fajr?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.sunrise?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.dhuhr?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.asr?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.maghrib?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+                                    Text(text = prayerItem?.isha?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
                                 }
                             }
                         }
@@ -495,17 +495,17 @@ fun getSamplePopulatedPrayerTimes(): List<PrayerTimeItem> {
         val dayStr = if (day < 10) "0$day" else "$day"
         sampleList.add(
             PrayerTimeItem(
-                Imsak = "04:32",
-                Gunes = "06:01",
-                Ogle = "13:12",
-                Ikindi = "16:51",
-                Aksam = "20:08",
-                Yatsi = "21:30",
-                KibleSaati = "11:45",
-                MiladiTarihKisa = "$dayStr.09.2026",
-                MiladiTarihUzun = "$day Eylül 2026",
-                HicriTarihKisa = "19.03.1448",
-                HicriTarihUzun = "19 Rebiülevvel 1448"
+                fajr = "04:32",
+                sunrise = "06:01",
+                dhuhr = "13:12",
+                asr = "16:51",
+                maghrib = "20:08",
+                isha = "21:30",
+                qiblaTime = "11:45",
+                gregorianDateShort = "$dayStr.09.2026",
+                gregorianDateLong = "$day Eylül 2026",
+                hijriDateShort = "19.03.1448",
+                hijriDateLong = "19 Rebiülevvel 1448"
             )
         )
     }

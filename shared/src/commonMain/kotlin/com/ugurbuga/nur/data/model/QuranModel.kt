@@ -94,10 +94,3 @@ data class SurahDetail(
     val surah: Surah,
     val ayahs: List<Ayah>
 )
-
-data class LastReadPosition(
-    val surahNumber: Int,
-    val surahName: String,
-    val ayahNumber: Int,
-    val progressPercentage: Int
-)

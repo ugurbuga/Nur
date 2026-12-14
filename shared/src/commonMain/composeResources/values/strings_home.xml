@@ -36,8 +36,5 @@
     <string name="default_city">Istanbul</string>
     <string name="next_badge">NEXT</string>
     <string name="select_location_prompt_desc">Please select a location to view prayer times.</string>
-    <string name="default_verse_reference">Baqara 2:255</string>
-    <string name="default_verse_translation">“Allah - there is no deity except Him.”</string>
-    <string name="default_date_text">September 18, 2026, Friday</string>
     <string name="select_location_prompt_msg">Please select a location to view prayer times.</string>
 </resources>

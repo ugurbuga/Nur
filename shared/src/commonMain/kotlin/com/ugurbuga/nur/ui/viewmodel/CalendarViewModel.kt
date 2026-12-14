@@ -138,23 +138,23 @@ class CalendarViewModel(
         val targetYear = state.currentYear.toString()
 
         val monthlyTimes = state.yearlyPrayerTimes.filter { item ->
-            val parts = item.MiladiTarihKisa.split(".")
+            val parts = item.gregorianDateShort.split(".")
             val m = parts.getOrNull(1) ?: ""
             val y = parts.getOrNull(2) ?: ""
             m == targetMonth && y == targetYear
         }
 
-        val todayItem = monthlyTimes.firstOrNull { it.MiladiTarihKisa == state.todayDateStr }
+        val todayItem = monthlyTimes.firstOrNull { it.gregorianDateShort == state.todayDateStr }
             ?: monthlyTimes.firstOrNull()
 
         val earliestItem = state.yearlyPrayerTimes.firstOrNull()
         val latestItem = state.yearlyPrayerTimes.lastOrNull()
 
-        val earliestParts = earliestItem?.MiladiTarihKisa?.split(".") ?: emptyList()
+        val earliestParts = earliestItem?.gregorianDateShort?.split(".") ?: emptyList()
         val earliestM = earliestParts.getOrNull(1)?.toIntOrNull() ?: 1
         val earliestY = earliestParts.getOrNull(2)?.toIntOrNull() ?: 2026
 
-        val latestParts = latestItem?.MiladiTarihKisa?.split(".") ?: emptyList()
+        val latestParts = latestItem?.gregorianDateShort?.split(".") ?: emptyList()
         val latestM = latestParts.getOrNull(1)?.toIntOrNull() ?: 12
         val latestY = latestParts.getOrNull(2)?.toIntOrNull() ?: 2026
 

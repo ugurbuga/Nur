@@ -6,7 +6,6 @@ import com.ugurbuga.nur.data.model.Country
 import com.ugurbuga.nur.data.model.District
 import com.ugurbuga.nur.data.model.ImsakiyemYearlyResponse
 import com.ugurbuga.nur.data.model.PrayerTimeItem
-import com.ugurbuga.nur.data.model.toPrayerTimeItem
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -49,7 +48,7 @@ class EzanVaktiApi {
             val response: ImsakiyemYearlyResponse = client
                 .get("https://ezanvakti.imsakiyem.com/api/prayer-times/$districtId/yearly")
                 .body()
-            response.data.map { it.toPrayerTimeItem() }
+            response.data
         } catch (e: Exception) {
             emptyList()
         }

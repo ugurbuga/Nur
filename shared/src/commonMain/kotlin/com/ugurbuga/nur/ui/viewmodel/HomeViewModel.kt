@@ -77,8 +77,8 @@ class HomeViewModel(
         val todayStr = try { getTodayFormatted() } catch (e: Exception) { "" }
         val tomorrowStr = try { getTomorrowFormatted() } catch (e: Exception) { "" }
 
-        val todayItem = times.firstOrNull { it.MiladiTarihKisa == todayStr }
-        val tomorrowItem = times.firstOrNull { it.MiladiTarihKisa == tomorrowStr }
+        val todayItem = times.firstOrNull { it.gregorianDateShort == todayStr }
+        val tomorrowItem = times.firstOrNull { it.gregorianDateShort == tomorrowStr }
 
         return Pair(todayItem, tomorrowItem)
     }
