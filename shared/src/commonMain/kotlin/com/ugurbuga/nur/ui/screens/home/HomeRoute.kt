@@ -11,7 +11,7 @@ import com.ugurbuga.nur.ui.viewmodel.HomeViewModel
 fun HomeRoute(
     viewModel: HomeViewModel = viewModel { HomeViewModel() },
     onOpenSettings: () -> Unit = {},
-    onNavigateTab: (Int) -> Unit = {}
+    onNavigateToVerse: (Int, Int) -> Unit = { _, _ -> }
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -19,6 +19,6 @@ fun HomeRoute(
         uiState = uiState,
         onOpenSettings = onOpenSettings,
         onLocationSelected = { districtId, name -> viewModel.selectLocation(districtId, name) },
-        onQuickActionClick = { tabIndex -> onNavigateTab(tabIndex) }
+        onNavigateToVerse = onNavigateToVerse
     )
 }

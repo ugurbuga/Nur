@@ -19,8 +19,9 @@
     <string name="next_surah">NEXT SURAH</string>
     <string name="surahs_title">Surahs</string>
     <string name="surahs_subtitle">Read or listen to surahs.</string>
-    <string name="search_surah_or_dua">Search surah or dua</string>
+    <string name="search_surah_or_dua">Search surah...</string>
     <string name="featured_surah">FEATURED SURAH</string>
+    <string name="favorite_surahs">FAVORITE SURAHS</string>
     <string name="read_or_listen_verses">%1$d verses · Read or listen</string>
     <string name="surahs_count_format">%1$d surahs</string>
     <string name="verses_count_format">%1$d verses</string>

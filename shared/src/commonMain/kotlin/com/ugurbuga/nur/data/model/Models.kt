@@ -42,9 +42,54 @@ data class PrayerTimeItem(
 )
 
 @Serializable
+data class YearlyPrayerTimesDto(
+    @SerialName("imsak") val fajr: String = "",
+    @SerialName("gunes") val sunrise: String = "",
+    @SerialName("ogle") val dhuhr: String = "",
+    @SerialName("ikindi") val asr: String = "",
+    @SerialName("aksam") val maghrib: String = "",
+    @SerialName("yatsi") val isha: String = ""
+)
+
+@Serializable
+data class YearlyHijriDateDto(
+    @SerialName("full_date") val fullDate: String = ""
+)
+
+@Serializable
+data class YearlyPrayerItemDto(
+    @SerialName("date") val date: String = "",
+    @SerialName("hijri_date") val hijriDate: YearlyHijriDateDto? = null,
+    @SerialName("times") val times: YearlyPrayerTimesDto? = null
+)
+
+fun YearlyPrayerItemDto.toPrayerTimeItem(): PrayerTimeItem {
+    val dateParts = date.take(10).split("-")
+    val year = dateParts.getOrNull(0) ?: "2026"
+    val month = dateParts.getOrNull(1) ?: "01"
+    val day = dateParts.getOrNull(2) ?: "01"
+    val shortDate = "$day.$month.$year"
+
+    return PrayerTimeItem(
+        gregorianDateShort = shortDate,
+        gregorianDateLong = shortDate,
+        gregorianDateIso8601 = date,
+        hijriDateShort = hijriDate?.fullDate.orEmpty(),
+        hijriDateLong = hijriDate?.fullDate.orEmpty(),
+        fajr = times?.fajr.orEmpty(),
+        sunrise = times?.sunrise.orEmpty(),
+        dhuhr = times?.dhuhr.orEmpty(),
+        asr = times?.asr.orEmpty(),
+        maghrib = times?.maghrib.orEmpty(),
+        isha = times?.isha.orEmpty(),
+        qiblaTime = ""
+    )
+}
+
+@Serializable
 data class ImsakiyemYearlyResponse(
     val success: Boolean = false,
-    val data: List<PrayerTimeItem> = emptyList()
+    val data: List<YearlyPrayerItemDto> = emptyList()
 )
 
 data class LastReadPosition(
@@ -70,7 +115,9 @@ data class DailyContent(
     val source: String? = null,
     val reference: String? = null,
     val date: String? = null,
-    val category: String? = null
+    val category: String? = null,
+    val surahNumber: Int? = null,
+    val ayahNumber: Int? = null
 )
 
 @Serializable

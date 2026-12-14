@@ -6,6 +6,7 @@ import com.ugurbuga.nur.data.model.LastReadPosition
 import com.ugurbuga.nur.data.model.Surah
 import com.ugurbuga.nur.data.model.SurahDetail
 import com.ugurbuga.nur.data.repository.QuranRepository
+import com.ugurbuga.nur.util.LocalSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,11 +34,14 @@ fun normalizeForSearch(text: String): String {
 
 data class QuranUiState(
     val surahs: List<Surah> = emptyList(),
+    val favoriteSurahNumbers: Set<Int> = emptySet(),
     val lastRead: LastReadPosition? = null,
     val searchQuery: String = "",
     val selectedFilter: String = "Süre",
     val selectedSurahDetail: SurahDetail? = null,
-    val isLoading: Boolean = false
+    val targetAyahNumber: Int = 1,
+    val isLoading: Boolean = false,
+    val isDetailLoading: Boolean = false
 ) {
     val filteredSurahs: List<Surah>
         get() = if (searchQuery.isBlank()) surahs else {
@@ -49,17 +53,39 @@ data class QuranUiState(
                         normalizeForSearch(surah.arabicName).contains(normalizedQuery)
             }
         }
+
+    val favoriteSurahs: List<Surah>
+        get() = surahs.filter { it.number in favoriteSurahNumbers }
 }
 
 class QuranViewModel(
     val repository: QuranRepository = QuranRepository()
 ) : ViewModel() {
 
+    private val settings = LocalSettings()
     private val _uiState = MutableStateFlow(QuranUiState())
     val uiState: StateFlow<QuranUiState> = _uiState.asStateFlow()
 
     init {
         loadData()
+        loadFavorites()
+    }
+
+    private fun loadFavorites() {
+        val savedStr = settings.getString("favorite_surah_numbers") ?: ""
+        val favs = savedStr.split(",").mapNotNull { it.trim().toIntOrNull() }.toSet()
+        _uiState.value = _uiState.value.copy(favoriteSurahNumbers = favs)
+    }
+
+    fun toggleFavoriteSurah(surahNumber: Int) {
+        val currentFavs = _uiState.value.favoriteSurahNumbers.toMutableSet()
+        if (currentFavs.contains(surahNumber)) {
+            currentFavs.remove(surahNumber)
+        } else {
+            currentFavs.add(surahNumber)
+        }
+        _uiState.value = _uiState.value.copy(favoriteSurahNumbers = currentFavs)
+        settings.putString("favorite_surah_numbers", currentFavs.joinToString(","))
     }
 
     fun loadData() {
@@ -81,20 +107,23 @@ class QuranViewModel(
         _uiState.value = _uiState.value.copy(selectedFilter = filter)
     }
 
-    fun openSurahDetail(surahNumber: Int) {
+    fun openSurahDetail(surahNumber: Int, targetAyahNumber: Int = 1) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            _uiState.value = _uiState.value.copy(
+                isDetailLoading = true,
+                targetAyahNumber = targetAyahNumber
+            )
             val detail = repository.getSurahDetail(surahNumber)
             val lastRead = LastReadPosition(
                 surahNumber = detail.surah.number,
                 surahName = detail.surah.englishName,
-                ayahNumber = 1,
+                ayahNumber = targetAyahNumber,
                 progressPercentage = 5
             )
             _uiState.value = _uiState.value.copy(
                 selectedSurahDetail = detail,
                 lastRead = lastRead,
-                isLoading = false
+                isDetailLoading = false
             )
         }
     }

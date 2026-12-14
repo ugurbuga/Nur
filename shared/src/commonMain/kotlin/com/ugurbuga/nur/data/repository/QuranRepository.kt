@@ -173,6 +173,25 @@ class QuranRepository(
         return SurahDetail(surah = surahInfo, ayahs = ayahs)
     }
 
+    private fun formatDailyVerseReference(surahNumber: Int?, fallbackTitle: String, fallbackRef: String, ayahNumber: Int?): String {
+        val staticSurah = surahNumber?.let { num -> staticSurahs.firstOrNull { it.number == num } }
+            ?: staticSurahs.firstOrNull { surah ->
+                surah.englishName.equals(fallbackTitle, ignoreCase = true) ||
+                surah.translationName.equals(fallbackTitle, ignoreCase = true) ||
+                fallbackRef.contains(surah.englishName, ignoreCase = true) ||
+                fallbackRef.contains(surah.translationName, ignoreCase = true)
+            }
+
+        return if (staticSurah != null && ayahNumber != null) {
+            "${staticSurah.translationName} ${staticSurah.number}:$ayahNumber"
+        } else if (staticSurah != null) {
+            val ayahStr = fallbackRef.replace("[^0-9]".toRegex(), " ").trim().split("\\s+".toRegex()).lastOrNull().orEmpty()
+            if (ayahStr.isNotBlank()) "${staticSurah.translationName} ${staticSurah.number}:$ayahStr" else staticSurah.translationName
+        } else {
+            fallbackRef
+        }
+    }
+
     suspend fun fetchDailyVerse(): DailyContent? {
         val todayStr = (kotlin.time.Clock.System.now().toEpochMilliseconds() / (1000 * 60 * 60 * 24)).toString()
         val settings = LocalSettings()
@@ -185,20 +204,25 @@ class QuranRepository(
         val savedTitle = settings.getString("daily_verse_title")
         val savedSource = settings.getString("daily_verse_source")
         val savedId = settings.getString("daily_verse_id")
+        val savedSurahNum = settings.getString("daily_verse_surah_num")?.toIntOrNull()
+        val savedAyahNum = settings.getString("daily_verse_ayah_num")?.toIntOrNull()
 
         if (savedDate == todayStr && !savedArabic.isNullOrEmpty()) {
+            val formattedRef = formatDailyVerseReference(savedSurahNum, savedTitle.orEmpty(), savedReference.orEmpty(), savedAyahNum)
             return DailyContent(
-                id = savedId ?: "daily_verse_saved",
+                id = savedId.orEmpty().ifBlank { "daily_verse_saved" },
                 type = DailyContentType.VERSE,
-                title = savedTitle ?: "",
+                title = savedTitle.orEmpty(),
                 arabicText = savedArabic,
                 transliteration = null,
-                turkishText = savedTurkish ?: "",
-                englishText = savedEnglish ?: "",
-                source = savedSource ?: "",
-                reference = savedReference ?: "",
+                turkishText = savedTurkish.orEmpty(),
+                englishText = savedEnglish.orEmpty(),
+                source = savedSource.orEmpty(),
+                reference = formattedRef,
                 date = todayStr,
-                category = null
+                category = null,
+                surahNumber = savedSurahNum,
+                ayahNumber = savedAyahNum
             )
         }
 
@@ -207,49 +231,60 @@ class QuranRepository(
             val arabic = editions.firstOrNull { it.edition.identifier == "quran-uthmani" }
             val turkish = editions.firstOrNull { it.edition.identifier == "tr.diyanet" }
             val english = editions.firstOrNull { it.edition.identifier == "en.sahih" }
+            val surahNum = arabic?.surah?.number ?: 1
+            val ayahNum = arabic?.numberInSurah ?: 1
             val surahName = arabic?.surah?.englishName ?: turkish?.surah?.englishName ?: ""
             val surahArabicName = arabic?.surah?.name ?: ""
-            val ayahNum = arabic?.numberInSurah ?: 1
-            val refStr = if (surahName.isNotBlank()) "$surahName $ayahNum. Ayet" else "Ayet $ayahNum"
+
+            val trSurah = staticSurahs.firstOrNull { it.number == surahNum }
+            val trSurahName = trSurah?.translationName ?: surahName
+            val refStr = "$trSurahName $surahNum:$ayahNum"
 
             val content = DailyContent(
                 id = "daily_verse_${arabic?.number ?: 1}",
                 type = DailyContentType.VERSE,
-                title = surahName,
-                arabicText = arabic?.text ?: "",
+                title = trSurahName,
+                arabicText = arabic?.text.orEmpty(),
                 transliteration = null,
-                turkishText = turkish?.text ?: "",
-                englishText = english?.text ?: "",
+                turkishText = turkish?.text.orEmpty(),
+                englishText = english?.text.orEmpty(),
                 source = surahArabicName,
                 reference = refStr,
                 date = todayStr,
-                category = null
+                category = null,
+                surahNumber = surahNum,
+                ayahNumber = ayahNum
             )
 
             settings.putString("daily_verse_date", todayStr)
             settings.putString("daily_verse_id", content.id)
             settings.putString("daily_verse_title", content.title)
-            settings.putString("daily_verse_source", content.source ?: "")
-            settings.putString("daily_verse_arabic", content.arabicText ?: "")
-            settings.putString("daily_verse_turkish", content.turkishText ?: "")
-            settings.putString("daily_verse_english", content.englishText ?: "")
-            settings.putString("daily_verse_reference", content.reference ?: "")
+            settings.putString("daily_verse_source", content.source.orEmpty())
+            settings.putString("daily_verse_arabic", content.arabicText)
+            settings.putString("daily_verse_turkish", content.turkishText)
+            settings.putString("daily_verse_english", content.englishText)
+            settings.putString("daily_verse_reference", content.reference.orEmpty())
+            settings.putString("daily_verse_surah_num", surahNum.toString())
+            settings.putString("daily_verse_ayah_num", ayahNum.toString())
 
             content
         } catch (e: Exception) {
             if (!savedArabic.isNullOrEmpty()) {
+                val formattedRef = formatDailyVerseReference(savedSurahNum, savedTitle.orEmpty(), savedReference.orEmpty(), savedAyahNum)
                 DailyContent(
-                    id = savedId ?: "daily_verse_fallback",
+                    id = savedId.orEmpty().ifBlank { "daily_verse_fallback" },
                     type = DailyContentType.VERSE,
-                    title = savedTitle ?: "",
+                    title = savedTitle.orEmpty(),
                     arabicText = savedArabic,
                     transliteration = null,
-                    turkishText = savedTurkish ?: "",
-                    englishText = savedEnglish ?: "",
-                    source = savedSource ?: "",
-                    reference = savedReference ?: "",
+                    turkishText = savedTurkish.orEmpty(),
+                    englishText = savedEnglish.orEmpty(),
+                    source = savedSource.orEmpty(),
+                    reference = formattedRef,
                     date = todayStr,
-                    category = null
+                    category = null,
+                    surahNumber = savedSurahNum,
+                    ayahNumber = savedAyahNum
                 )
             } else {
                 null

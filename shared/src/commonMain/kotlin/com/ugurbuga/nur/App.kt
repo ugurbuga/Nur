@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,7 +42,7 @@ sealed class Screen {
     data object Calendar : Screen()
     data object Qibla : Screen()
     data object Settings : Screen()
-    data class SurahDetail(val surahNumber: Int) : Screen()
+    data class SurahDetail(val surahNumber: Int, val targetAyahNumber: Int = 1) : Screen()
 }
 
 @Composable
@@ -171,16 +170,15 @@ fun App() {
                         is Screen.Home -> {
                             HomeRoute(
                                 onOpenSettings = { backStack.add(Screen.Settings) },
-                                onNavigateTab = { tabIndex ->
-                                    if (tabIndex == 1) backStack.add(Screen.Quran)
-                                    else if (tabIndex == 2) backStack.add(Screen.Duas)
+                                onNavigateToVerse = { surahNum, ayahNum ->
+                                    backStack.add(Screen.SurahDetail(surahNum, ayahNum))
                                 }
                             )
                         }
                         is Screen.Quran -> {
                             QuranRoute(
                                 onSurahClick = { surahNumber ->
-                                    backStack.add(Screen.SurahDetail(surahNumber))
+                                    backStack.add(Screen.SurahDetail(surahNumber, 1))
                                 }
                             )
                         }
@@ -206,26 +204,22 @@ fun App() {
                         is Screen.SurahDetail -> {
                             val quranViewModel: QuranViewModel = viewModel { QuranViewModel() }
                             val uiState by quranViewModel.uiState.collectAsState()
-                            LaunchedEffect(screen.surahNumber) {
-                                quranViewModel.openSurahDetail(screen.surahNumber)
+                            LaunchedEffect(screen.surahNumber, screen.targetAyahNumber) {
+                                quranViewModel.openSurahDetail(screen.surahNumber, screen.targetAyahNumber)
                             }
                             val detail = uiState.selectedSurahDetail
-                            if (detail != null) {
-                                SurahDetailScreen(
-                                    detail = detail,
-                                    onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) },
-                                    onSurahSelected = { nextNum ->
-                                        quranViewModel.openSurahDetail(nextNum)
-                                        if (backStack.isNotEmpty() && backStack.last() is Screen.SurahDetail) {
-                                            backStack[backStack.size - 1] = Screen.SurahDetail(nextNum)
-                                        }
+                            SurahDetailScreen(
+                                detail = detail,
+                                targetAyahNumber = screen.targetAyahNumber,
+                                isLoadingNextPrev = uiState.isDetailLoading,
+                                onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) },
+                                onSurahSelected = { nextNum ->
+                                    quranViewModel.openSurahDetail(nextNum, 1)
+                                    if (backStack.isNotEmpty() && backStack.last() is Screen.SurahDetail) {
+                                        backStack[backStack.size - 1] = Screen.SurahDetail(nextNum, 1)
                                     }
-                                )
-                            } else {
-                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator()
                                 }
-                            }
+                            )
                         }
                     }
                 }

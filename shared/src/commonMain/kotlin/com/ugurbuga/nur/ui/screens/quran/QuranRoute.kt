@@ -17,6 +17,7 @@ fun QuranRoute(
         uiState = uiState,
         onSearchQueryChange = { viewModel.setSearchQuery(it) },
         onFilterSelect = { viewModel.setSelectedFilter(it) },
+        onToggleFavorite = { viewModel.toggleFavoriteSurah(it) },
         onSurahClick = onSurahClick
     )
 }

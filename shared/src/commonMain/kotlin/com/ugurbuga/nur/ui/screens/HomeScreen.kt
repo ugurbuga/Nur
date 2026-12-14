@@ -4,17 +4,46 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.BrightnessMedium
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.WbTwilight
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,14 +58,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.ugurbuga.nur.data.model.PrayerTimeItem
-import com.ugurbuga.nur.ui.components.CircularCountdownRing
 import com.ugurbuga.nur.ui.components.LocationSelectionBottomSheet
 import com.ugurbuga.nur.ui.components.noRippleClickable
 import com.ugurbuga.nur.ui.theme.NurTheme
 import com.ugurbuga.nur.ui.theme.getCormorantFontFamily
 import com.ugurbuga.nur.ui.viewmodel.HomeUiState
 import kotlinx.coroutines.delay
-import nur.shared.generated.resources.*
+import nur.shared.generated.resources.Res
+import nur.shared.generated.resources.asr
+import nur.shared.generated.resources.daily_verse
+import nur.shared.generated.resources.default_city
+import nur.shared.generated.resources.dhuhr
+import nur.shared.generated.resources.ic_card_lines_pattern
+import nur.shared.generated.resources.ic_nested_arches
+import nur.shared.generated.resources.ic_prayer_card_pattern
+import nur.shared.generated.resources.imsak
+import nur.shared.generated.resources.isha
+import nur.shared.generated.resources.maghrib
+import nur.shared.generated.resources.next_prayer
+import nur.shared.generated.resources.prayer_times
+import nur.shared.generated.resources.select_location
+import nur.shared.generated.resources.select_location_prompt_msg
+import nur.shared.generated.resources.settings
+import nur.shared.generated.resources.sunrise
+import nur.shared.generated.resources.time_to_prayer
+import nur.shared.generated.resources.today
+import nur.shared.generated.resources.tomorrow
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -91,7 +138,7 @@ fun calculateNextPrayer(
 
     for (i in 0 until times.size - 1) {
         val current = times[i]
-        val next = times[i+1]
+        val next = times[i + 1]
         if (nowSecInDay >= current.second && nowSecInDay < next.second) {
             prevTime = current.second
             nextRes = next.first
@@ -113,7 +160,8 @@ fun calculateNextPrayer(
         isTomorrow = true
     }
 
-    val effectiveNow = if (isTomorrow && nowSecInDay < imsakSec) nowSecInDay + 86400 else nowSecInDay
+    val effectiveNow =
+        if (isTomorrow && nowSecInDay < imsakSec) nowSecInDay + 86400 else nowSecInDay
     val totalDuration = (nextTime - prevTime).toLong().coerceAtLeast(1L)
     val remainingSeconds = (nextTime - effectiveNow).toLong().coerceAtLeast(0L)
     val progress = (remainingSeconds.toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
@@ -155,7 +203,7 @@ fun HomeScreen(
     uiState: HomeUiState = HomeUiState(),
     onOpenSettings: () -> Unit = {},
     onLocationSelected: (districtId: String, name: String) -> Unit = { _, _ -> },
-    onQuickActionClick: (Int) -> Unit = {}
+    onNavigateToVerse: (Int, Int) -> Unit = { _, _ -> }
 ) {
     val prayerTimes = uiState.todayPrayerTimes
     val tomorrowPrayerTimes = uiState.tomorrowPrayerTimes
@@ -216,35 +264,42 @@ fun HomeScreen(
                 )
             }
 
-            // Prayer Times Section Header ("Namaz Vakitleri" with sample data removed)
-            val isTomorrowMode = nextPrayerInfo.isTomorrow
+            if (!uiState.selectedDistrictId.isNullOrEmpty()) {
+                val isTomorrowMode = nextPrayerInfo.isTomorrow
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Start,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(Res.string.prayer_times),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(Res.string.prayer_times),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                PrayerTimesSection(
+                    prayerTimes = prayerTimes,
+                    tomorrowPrayerTimes = tomorrowPrayerTimes,
+                    isTomorrowMode = isTomorrowMode,
+                    nextPrayerNameRes = nextPrayerInfo.nameRes
                 )
             }
-
-            // Prayer Times Horizontal Strip (6-item for today, 12-item two-row view for tomorrow mode)
-            PrayerTimesSection(
-                prayerTimes = prayerTimes,
-                tomorrowPrayerTimes = tomorrowPrayerTimes,
-                isTomorrowMode = isTomorrowMode,
-                nextPrayerNameRes = nextPrayerInfo.nameRes
-            )
 
             // Günün Ayeti Card with Spread Lines Pattern Background & Arabic Text Display
             DailyVerseCard(
                 uiState = uiState,
                 cormorantFont = cormorantFont,
-                onClick = { onQuickActionClick(1) }
+                onClick = {
+                    val dailyVerse = uiState.dailyVerse
+                    val sNum = dailyVerse?.surahNumber
+                    val aNum = dailyVerse?.ayahNumber
+                    if (sNum != null && aNum !=null) {
+                        onNavigateToVerse(sNum, aNum)
+                    }
+                }
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -421,6 +476,19 @@ fun HeroNextPrayerCard(
                     .align(Alignment.BottomEnd)
             )
 
+            if (!prayerTimes?.moonPhaseUrl.isNullOrEmpty()) {
+                AsyncImage(
+                    model = prayerTimes.moonPhaseUrl,
+                    contentDescription = "Moon Phase",
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(20.dp)
+                        .size(42.dp)
+                        .clip(CircleShape),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                )
+            }
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -577,7 +645,11 @@ fun DailyVerseCard(
                             Spacer(modifier = Modifier.height(4.dp))
                         }
 
-                        val isTurkish = androidx.compose.ui.text.intl.Locale.current.language.startsWith("tr", ignoreCase = true)
+                        val isTurkish =
+                            androidx.compose.ui.text.intl.Locale.current.language.startsWith(
+                                "tr",
+                                ignoreCase = true
+                            )
                         val dailyVerseTranslation = if (isTurkish) {
                             uiState.dailyVerse?.turkishText?.ifBlank { uiState.dailyVerse?.englishText }
                         } else {
@@ -672,12 +744,36 @@ fun PrayerTimesCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val items = listOf(
-                        Triple(stringResource(Res.string.imsak), prayerTimes?.fajr.orEmpty(), Icons.Default.DarkMode),
-                        Triple(stringResource(Res.string.sunrise), prayerTimes?.sunrise.orEmpty(), Icons.Default.WbSunny),
-                        Triple(stringResource(Res.string.dhuhr), prayerTimes?.dhuhr.orEmpty(), Icons.Default.LightMode),
-                        Triple(stringResource(Res.string.asr), prayerTimes?.asr.orEmpty(), Icons.Default.BrightnessMedium),
-                        Triple(stringResource(Res.string.maghrib), prayerTimes?.maghrib.orEmpty(), Icons.Default.WbTwilight),
-                        Triple(stringResource(Res.string.isha), prayerTimes?.isha.orEmpty(), Icons.Default.NightsStay)
+                        Triple(
+                            stringResource(Res.string.imsak),
+                            prayerTimes?.fajr.orEmpty(),
+                            Icons.Default.DarkMode
+                        ),
+                        Triple(
+                            stringResource(Res.string.sunrise),
+                            prayerTimes?.sunrise.orEmpty(),
+                            Icons.Default.WbSunny
+                        ),
+                        Triple(
+                            stringResource(Res.string.dhuhr),
+                            prayerTimes?.dhuhr.orEmpty(),
+                            Icons.Default.LightMode
+                        ),
+                        Triple(
+                            stringResource(Res.string.asr),
+                            prayerTimes?.asr.orEmpty(),
+                            Icons.Default.BrightnessMedium
+                        ),
+                        Triple(
+                            stringResource(Res.string.maghrib),
+                            prayerTimes?.maghrib.orEmpty(),
+                            Icons.Default.WbTwilight
+                        ),
+                        Triple(
+                            stringResource(Res.string.isha),
+                            prayerTimes?.isha.orEmpty(),
+                            Icons.Default.NightsStay
+                        )
                     )
 
                     items.forEach { (name, time, icon) ->
@@ -690,7 +786,12 @@ fun PrayerTimesCard(
                             stringResource(Res.string.isha) -> nextPrayerNameRes == Res.string.isha
                             else -> false
                         }
-                        PrayerTimeCell(title = name, time = time, icon = icon, isHighlighted = isNext)
+                        PrayerTimeCell(
+                            title = name,
+                            time = time,
+                            icon = icon,
+                            isHighlighted = isNext
+                        )
                     }
                 }
             }
@@ -749,7 +850,7 @@ val previewSampleToday = PrayerTimeItem(
     maghrib = "05:00",
     isha = "06:00",
     qiblaTime = "11:01",
-    moonPhaseUrl = ""
+    moonPhaseUrl = "https://namazvakti.diyanet.gov.tr/images/r6.gif"
 )
 
 val previewSampleTomorrow = previewSampleToday.copy(

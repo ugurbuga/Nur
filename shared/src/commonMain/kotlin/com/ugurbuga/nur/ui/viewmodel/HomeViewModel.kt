@@ -48,6 +48,7 @@ class HomeViewModel(
 
     init {
         loadData()
+        loadDailyVerse()
     }
 
     private fun getTodayFormatted(): String {
@@ -143,17 +144,21 @@ class HomeViewModel(
                 }
             }
 
-            val dynamicVerse = quranRepository.fetchDailyVerse()
-
             _uiState.value = _uiState.value.copy(
                 locationName = locName,
                 selectedDistrictId = districtId,
                 monthlyPrayerTimes = times,
                 todayPrayerTimes = todayItem,
                 tomorrowPrayerTimes = tomorrowItem,
-                dailyVerse = dynamicVerse,
                 isLoading = false
             )
+        }
+    }
+
+    fun loadDailyVerse() {
+        viewModelScope.launch {
+            val dynamicVerse = quranRepository.fetchDailyVerse()
+            _uiState.value = _uiState.value.copy(dailyVerse = dynamicVerse)
         }
     }
 

@@ -8,20 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -37,19 +24,8 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -107,7 +83,7 @@ val englishSurahNamesMap = mapOf(
     26 to "Ash-Shu'araa", 27 to "An-Naml", 28 to "Al-Qasas", 29 to "Al-Ankaboot", 30 to "Ar-Room",
     31 to "Luqman", 32 to "As-Sajda", 33 to "Al-Ahzaab", 34 to "Saba", 35 to "Faatir",
     36 to "Yaseen", 37 to "As-Saaffaat", 38 to "Saad", 39 to "Az-Zumar", 40 to "Ghafir",
-    41 to "Fussilet", 42 to "Ash-Shura", 43 to "Az-Zukhruf", 44 to "Ad-Dukhaan", 45 to "Al-Jaathiya",
+    41 to "Fussilat", 42 to "Ash-Shura", 43 to "Az-Zukhruf", 44 to "Ad-Dukhaan", 45 to "Al-Jaathiya",
     46 to "Al-Ahqaf", 47 to "Muhammad", 48 to "Al-Fath", 49 to "Al-Hujuraat", 50 to "Qaaf",
     51 to "Adh-Dhaariyat", 52 to "At-Tur", 53 to "An-Najm", 54 to "Al-Qamar", 55 to "Ar-Rahmaan",
     56 to "Al-Waaqia", 57 to "Al-Hadid", 58 to "Al-Mujaadila", 59 to "Al-Hashr", 60 to "Al-Mumtahana",
@@ -137,7 +113,9 @@ fun getSurahDisplayName(number: Int, fallbackEnglishName: String = ""): String {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SurahDetailScreen(
-    detail: SurahDetail,
+    detail: SurahDetail?,
+    targetAyahNumber: Int = 1,
+    isLoadingNextPrev: Boolean = false,
     onBack: () -> Unit,
     onSurahSelected: (Int) -> Unit = {}
 ) {
@@ -154,14 +132,14 @@ fun SurahDetailScreen(
     val listState = rememberLazyListState()
     val cormorantFont = getCormorantFontFamily()
 
-    val currentNumber = detail.surah.number
+    val currentNumber = detail?.surah?.number ?: 1
     val prevNumber = currentNumber - 1
     val nextNumber = currentNumber + 1
     val hasPrev = prevNumber >= 1
     val hasNext = nextNumber <= 114
 
     fun playAyahAtIndex(index: Int) {
-        val ayah = detail.ayahs.getOrNull(index) ?: return
+        val ayah = detail?.ayahs?.getOrNull(index) ?: return
         val audioUrl = ayah.audioUrl
             ?: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/${detail.surah.number}.mp3"
         activePlayingIndex = index
@@ -169,7 +147,7 @@ fun SurahDetailScreen(
             url = audioUrl,
             onCompletion = {
                 val nextIndex = index + 1
-                if (nextIndex < detail.ayahs.size) {
+                if (detail != null && nextIndex < detail.ayahs.size) {
                     playAyahAtIndex(nextIndex)
                 } else {
                     activePlayingIndex = null
@@ -193,6 +171,13 @@ fun SurahDetailScreen(
         }
     }
 
+    LaunchedEffect(detail?.surah?.number, targetAyahNumber) {
+        if (detail != null && targetAyahNumber > 1 && detail.ayahs.isNotEmpty()) {
+            val targetIndex = (targetAyahNumber - 1).coerceIn(0, detail.ayahs.size - 1)
+            listState.scrollToItem(targetIndex)
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -206,48 +191,59 @@ fun SurahDetailScreen(
         ) {
             SurahDetailTopBar(onBack = onBack)
 
-            val currentSurahName = getSurahDisplayName(detail.surah.number, detail.surah.englishName)
-            SurahHeaderBanner(
-                surah = detail.surah,
-                currentSurahName = currentSurahName,
-                cormorantFont = cormorantFont
-            )
+            if (isLoadingNextPrev || detail == null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                }
+            } else {
+                val currentSurahName = getSurahDisplayName(detail.surah.number, detail.surah.englishName)
+                SurahHeaderBanner(
+                    surah = detail.surah,
+                    currentSurahName = currentSurahName,
+                    cormorantFont = cormorantFont
+                )
 
-            LayerControlChipsRow(
-                showArabic = showArabic,
-                onToggleArabic = { showArabic = !showArabic },
-                arabicFontSize = arabicFontSize,
-                onArabicFontSizeChange = { arabicFontSize = it },
-                showTransliteration = showTransliteration,
-                onToggleTransliteration = { showTransliteration = !showTransliteration },
-                transliterationFontSize = transliterationFontSize,
-                onTransliterationFontSizeChange = { transliterationFontSize = it },
-                showTranslation = showTranslation,
-                onToggleTranslation = { showTranslation = !showTranslation },
-                translationFontSize = translationFontSize,
-                onTranslationFontSizeChange = { translationFontSize = it }
-            )
+                LayerControlChipsRow(
+                    showArabic = showArabic,
+                    onToggleArabic = { showArabic = !showArabic },
+                    arabicFontSize = arabicFontSize,
+                    onArabicFontSizeChange = { arabicFontSize = it },
+                    showTransliteration = showTransliteration,
+                    onToggleTransliteration = { showTransliteration = !showTransliteration },
+                    transliterationFontSize = transliterationFontSize,
+                    onTransliterationFontSizeChange = { transliterationFontSize = it },
+                    showTranslation = showTranslation,
+                    onToggleTranslation = { showTranslation = !showTranslation },
+                    translationFontSize = translationFontSize,
+                    onTranslationFontSizeChange = { translationFontSize = it }
+                )
 
-            AyahReaderCard(
-                detail = detail,
-                listState = listState,
-                activePlayingIndex = activePlayingIndex,
-                showArabic = showArabic,
-                showTransliteration = showTransliteration,
-                showTranslation = showTranslation,
-                arabicFontSize = arabicFontSize,
-                transliterationFontSize = transliterationFontSize,
-                translationFontSize = translationFontSize,
-                audioPlayer = audioPlayer,
-                onPlayAyah = { idx -> playAyahAtIndex(idx) },
-                onStopAudio = { activePlayingIndex = null }
-            )
+                AyahReaderCard(
+                    detail = detail,
+                    listState = listState,
+                    activePlayingIndex = activePlayingIndex,
+                    showArabic = showArabic,
+                    showTransliteration = showTransliteration,
+                    showTranslation = showTranslation,
+                    arabicFontSize = arabicFontSize,
+                    transliterationFontSize = transliterationFontSize,
+                    translationFontSize = translationFontSize,
+                    audioPlayer = audioPlayer,
+                    onPlayAyah = { idx -> playAyahAtIndex(idx) },
+                    onStopAudio = { activePlayingIndex = null }
+                )
 
-            AudioPlayerCard(
-                currentSurahName = currentSurahName,
-                isPlaying = activePlayingIndex != null,
-                onTogglePlayAll = { togglePlayAll() }
-            )
+                AudioPlayerCard(
+                    currentSurahName = currentSurahName,
+                    isPlaying = activePlayingIndex != null,
+                    onTogglePlayAll = { togglePlayAll() }
+                )
+            }
 
             SurahNavigationButtons(
                 hasPrev = hasPrev,
@@ -826,51 +822,4 @@ fun AudioWaveformIndicator(isPlaying: Boolean) {
 
 fun formatNumber(num: Int): String {
     return if (num < 10) "00$num" else if (num < 100) "0$num" else "$num"
-}
-
-@Preview(name = "Surah Detail Light")
-@Composable
-fun SurahDetailLightPreview() {
-    val sampleDetail = SurahDetail(
-        surah = Surah(1, "الفَاتِحَة", "Al-Faatiha", "Fâtiha", 7, "Mekke"),
-        ayahs = listOf(
-            Ayah(
-                1,
-                "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-                "Bismillaahir Rahmaanir Raheem",
-                "Rahmân ve Rahîm olan Allah'ın adıyla.",
-                "In the name of Allah, the Entirely Merciful, the Especially Merciful."
-            ),
-            Ayah(
-                2,
-                "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
-                "Alhamdu lillaahi Rabbil 'aalameen",
-                "Hamd, âlemlerin Rabbi olan Allah'a mahsustur.",
-                "[All] praise is [due] to Allah, Lord of the worlds -"
-            )
-        )
-    )
-    NurTheme(darkTheme = false) {
-        SurahDetailScreen(detail = sampleDetail, onBack = {})
-    }
-}
-
-@Preview(name = "Surah Detail Dark")
-@Composable
-fun SurahDetailDarkPreview() {
-    val sampleDetail = SurahDetail(
-        surah = Surah(1, "الفَاتِحَة", "Al-Faatiha", "Fâtiha", 7, "Mekke"),
-        ayahs = listOf(
-            Ayah(
-                1,
-                "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-                "Bismillaahir Rahmaanir Raheem",
-                "Rahmân ve Rahîm olan Allah'ın adıyla.",
-                "In the name of Allah, the Especially Merciful."
-            )
-        )
-    )
-    NurTheme(darkTheme = true) {
-        SurahDetailScreen(detail = sampleDetail, onBack = {})
-    }
 }
