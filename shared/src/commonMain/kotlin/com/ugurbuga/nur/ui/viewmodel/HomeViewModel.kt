@@ -19,6 +19,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import com.ugurbuga.nur.util.SettingsKeys
 
 data class HomeUiState(
     val locationName: String = "",
@@ -40,8 +41,8 @@ class HomeViewModel(
 
     private val _uiState = MutableStateFlow(
         HomeUiState(
-            selectedDistrictId = settings.getString("selected_district_id"),
-            locationName = settings.getString("selected_location_name") ?: ""
+            selectedDistrictId = settings.getString(SettingsKeys.KEY_SELECTED_DISTRICT_ID),
+            locationName = settings.getString(SettingsKeys.KEY_SELECTED_LOCATION_NAME) ?: ""
         )
     )
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -85,7 +86,7 @@ class HomeViewModel(
     }
 
     private fun loadCachedTimes(districtId: String): List<PrayerTimeItem> {
-        val cachedStr = settings.getString("cached_prayer_times_$districtId")
+        val cachedStr = settings.getString(SettingsKeys.getCachedPrayerTimesKey(districtId))
         if (cachedStr.isNullOrEmpty()) return emptyList()
         return try {
             jsonFormatter.decodeFromString(ListSerializer(PrayerTimeItem.serializer()), cachedStr)
@@ -98,14 +99,14 @@ class HomeViewModel(
         if (times.isEmpty()) return
         try {
             val jsonStr = jsonFormatter.encodeToString(ListSerializer(PrayerTimeItem.serializer()), times)
-            settings.putString("cached_prayer_times_$districtId", jsonStr)
+            settings.putString(SettingsKeys.getCachedPrayerTimesKey(districtId), jsonStr)
         } catch (_: Exception) {}
     }
 
     fun loadData(forceRefresh: Boolean = false) {
         viewModelScope.launch {
-            val districtId = settings.getString("selected_district_id")
-            val locName = settings.getString("selected_location_name") ?: ""
+            val districtId = settings.getString(SettingsKeys.KEY_SELECTED_DISTRICT_ID)
+            val locName = settings.getString(SettingsKeys.KEY_SELECTED_LOCATION_NAME) ?: ""
 
             // 1. Check if location is selected
             if (districtId.isNullOrEmpty()) {
@@ -164,13 +165,8 @@ class HomeViewModel(
 
     fun selectLocation(districtId: String, name: String) {
         viewModelScope.launch {
-            val oldDistrictId = settings.getString("selected_district_id")
-            if (!oldDistrictId.isNullOrEmpty()) {
-                settings.putString("cached_prayer_times_$oldDistrictId", "")
-            }
-
-            settings.putString("selected_district_id", districtId)
-            settings.putString("selected_location_name", name)
+            settings.putString(SettingsKeys.KEY_SELECTED_DISTRICT_ID, districtId)
+            settings.putString(SettingsKeys.KEY_SELECTED_LOCATION_NAME, name)
 
             _uiState.value = _uiState.value.copy(
                 isLoading = true,

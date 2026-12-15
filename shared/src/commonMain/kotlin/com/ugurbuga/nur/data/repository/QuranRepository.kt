@@ -3,6 +3,7 @@ package com.ugurbuga.nur.data.repository
 import com.ugurbuga.nur.data.model.*
 import com.ugurbuga.nur.data.remote.AlQuranApi
 import com.ugurbuga.nur.util.LocalSettings
+import com.ugurbuga.nur.util.SettingsKeys
 
 class QuranRepository(
     private val api: AlQuranApi = AlQuranApi()
@@ -196,16 +197,16 @@ class QuranRepository(
         val todayStr = (kotlin.time.Clock.System.now().toEpochMilliseconds() / (1000 * 60 * 60 * 24)).toString()
         val settings = LocalSettings()
 
-        val savedDate = settings.getString("daily_verse_date")
-        val savedArabic = settings.getString("daily_verse_arabic")
-        val savedTurkish = settings.getString("daily_verse_turkish")
-        val savedEnglish = settings.getString("daily_verse_english")
-        val savedReference = settings.getString("daily_verse_reference")
-        val savedTitle = settings.getString("daily_verse_title")
-        val savedSource = settings.getString("daily_verse_source")
-        val savedId = settings.getString("daily_verse_id")
-        val savedSurahNum = settings.getString("daily_verse_surah_num")?.toIntOrNull()
-        val savedAyahNum = settings.getString("daily_verse_ayah_num")?.toIntOrNull()
+        val savedDate = settings.getString(SettingsKeys.KEY_DAILY_VERSE_DATE)
+        val savedArabic = settings.getString(SettingsKeys.KEY_DAILY_VERSE_ARABIC)
+        val savedTurkish = settings.getString(SettingsKeys.KEY_DAILY_VERSE_TURKISH)
+        val savedEnglish = settings.getString(SettingsKeys.KEY_DAILY_VERSE_ENGLISH)
+        val savedReference = settings.getString(SettingsKeys.KEY_DAILY_VERSE_REFERENCE)
+        val savedTitle = settings.getString(SettingsKeys.KEY_DAILY_VERSE_TITLE)
+        val savedSource = settings.getString(SettingsKeys.KEY_DAILY_VERSE_SOURCE)
+        val savedId = settings.getString(SettingsKeys.KEY_DAILY_VERSE_ID)
+        val savedSurahNum = settings.getString(SettingsKeys.KEY_DAILY_VERSE_SURAH_NUM)?.toIntOrNull()
+        val savedAyahNum = settings.getString(SettingsKeys.KEY_DAILY_VERSE_AYAH_NUM)?.toIntOrNull()
 
         if (savedDate == todayStr && !savedArabic.isNullOrEmpty()) {
             val formattedRef = formatDailyVerseReference(savedSurahNum, savedTitle.orEmpty(), savedReference.orEmpty(), savedAyahNum)
@@ -256,16 +257,16 @@ class QuranRepository(
                 ayahNumber = ayahNum
             )
 
-            settings.putString("daily_verse_date", todayStr)
-            settings.putString("daily_verse_id", content.id)
-            settings.putString("daily_verse_title", content.title)
-            settings.putString("daily_verse_source", content.source.orEmpty())
-            settings.putString("daily_verse_arabic", content.arabicText)
-            settings.putString("daily_verse_turkish", content.turkishText)
-            settings.putString("daily_verse_english", content.englishText)
-            settings.putString("daily_verse_reference", content.reference.orEmpty())
-            settings.putString("daily_verse_surah_num", surahNum.toString())
-            settings.putString("daily_verse_ayah_num", ayahNum.toString())
+            settings.putString(SettingsKeys.KEY_DAILY_VERSE_DATE, todayStr)
+            settings.putString(SettingsKeys.KEY_DAILY_VERSE_ID, content.id)
+            settings.putString(SettingsKeys.KEY_DAILY_VERSE_TITLE, content.title)
+            settings.putString(SettingsKeys.KEY_DAILY_VERSE_SOURCE, content.source.orEmpty())
+            settings.putString(SettingsKeys.KEY_DAILY_VERSE_ARABIC, content.arabicText)
+            settings.putString(SettingsKeys.KEY_DAILY_VERSE_TURKISH, content.turkishText)
+            settings.putString(SettingsKeys.KEY_DAILY_VERSE_ENGLISH, content.englishText)
+            settings.putString(SettingsKeys.KEY_DAILY_VERSE_REFERENCE, content.reference.orEmpty())
+            settings.putString(SettingsKeys.KEY_DAILY_VERSE_SURAH_NUM, surahNum.toString())
+            settings.putString(SettingsKeys.KEY_DAILY_VERSE_AYAH_NUM, ayahNum.toString())
 
             content
         } catch (e: Exception) {

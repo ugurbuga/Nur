@@ -12,8 +12,22 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -22,7 +36,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ugurbuga.inspecto.InspectoOverlay
 import com.ugurbuga.nur.ui.screens.ThemeOption
 import com.ugurbuga.nur.ui.screens.calendar.CalendarRoute
-import com.ugurbuga.nur.ui.screens.duas.DuasRoute
 import com.ugurbuga.nur.ui.screens.home.HomeRoute
 import com.ugurbuga.nur.ui.screens.qibla.QiblaRoute
 import com.ugurbuga.nur.ui.screens.quran.QuranRoute
@@ -34,11 +47,16 @@ import com.ugurbuga.nur.ui.viewmodel.QuranViewModel
 import com.ugurbuga.nur.util.BackHandler
 import com.ugurbuga.previo.runtime.PrevioConfig
 import com.ugurbuga.previo.runtime.PrevioOverlay
+import nur.shared.generated.resources.Res
+import nur.shared.generated.resources.nav_calendar
+import nur.shared.generated.resources.nav_qibla
+import nur.shared.generated.resources.nav_quran
+import nur.shared.generated.resources.nav_vakitler
+import org.jetbrains.compose.resources.stringResource
 
 sealed class Screen {
     data object Home : Screen()
     data object Quran : Screen()
-    data object Duas : Screen()
     data object Calendar : Screen()
     data object Qibla : Screen()
     data object Settings : Screen()
@@ -48,6 +66,12 @@ sealed class Screen {
 @Composable
 @Preview
 fun App() {
+    remember {
+        try {
+            com.ugurbuga.previo.runtime.GeneratedPreviewRegistry_com_ugurbuga_nur_ui_screens.touch()
+        } catch (_: Exception) {}
+    }
+
     var selectedTheme by remember { mutableStateOf(ThemeOption.SYSTEM) }
     val systemInDark = isSystemInDarkTheme()
     val isDarkTheme = when (selectedTheme) {
@@ -80,7 +104,7 @@ fun App() {
                             ) {
                                 NavigationBarItem(
                                     icon = { Icon(Icons.Default.Schedule, contentDescription = null) },
-                                    label = { Text("Vakitler") },
+                                    label = { Text(stringResource(Res.string.nav_vakitler)) },
                                     selected = currentScreen is Screen.Home,
                                     onClick = {
                                         if (currentScreen !is Screen.Home) {
@@ -98,8 +122,8 @@ fun App() {
                                 )
                                 NavigationBarItem(
                                     icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null) },
-                                    label = { Text("Kur'an") },
-                                    selected = currentScreen is Screen.Quran || currentScreen is Screen.Duas,
+                                    label = { Text(stringResource(Res.string.nav_quran)) },
+                                    selected = currentScreen is Screen.Quran,
                                     onClick = {
                                         if (currentScreen !is Screen.Quran) {
                                             backStack.clear()
@@ -116,7 +140,7 @@ fun App() {
                                 )
                                 NavigationBarItem(
                                     icon = { Icon(Icons.Default.Explore, contentDescription = null) },
-                                    label = { Text("Kıble") },
+                                    label = { Text(stringResource(Res.string.nav_qibla)) },
                                     selected = currentScreen is Screen.Qibla,
                                     onClick = {
                                         if (currentScreen !is Screen.Qibla) {
@@ -134,7 +158,7 @@ fun App() {
                                 )
                                 NavigationBarItem(
                                     icon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
-                                    label = { Text("Takvim") },
+                                    label = { Text(stringResource(Res.string.nav_calendar)) },
                                     selected = currentScreen is Screen.Calendar,
                                     onClick = {
                                         if (currentScreen !is Screen.Calendar) {
@@ -181,9 +205,6 @@ fun App() {
                                     backStack.add(Screen.SurahDetail(surahNumber, 1))
                                 }
                             )
-                        }
-                        is Screen.Duas -> {
-                            DuasRoute()
                         }
                         is Screen.Calendar -> {
                             CalendarRoute()

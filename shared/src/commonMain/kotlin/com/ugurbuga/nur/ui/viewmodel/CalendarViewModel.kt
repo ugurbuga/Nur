@@ -14,6 +14,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import com.ugurbuga.nur.util.SettingsKeys
 
 data class CalendarUiState(
     val yearlyPrayerTimes: List<PrayerTimeItem> = emptyList(),
@@ -37,7 +38,7 @@ class CalendarViewModel(
 
     private val _uiState = MutableStateFlow(
         CalendarUiState(
-            locationName = settings.getString("selected_location_name") ?: ""
+            locationName = settings.getString(SettingsKeys.KEY_SELECTED_LOCATION_NAME) ?: ""
         )
     )
     val uiState: StateFlow<CalendarUiState> = _uiState.asStateFlow()
@@ -67,7 +68,7 @@ class CalendarViewModel(
     }
 
     private fun loadCachedYearlyTimes(districtId: String): List<PrayerTimeItem> {
-        val cachedStr = settings.getString("cached_yearly_prayer_times_$districtId")
+        val cachedStr = settings.getString(SettingsKeys.getCachedYearlyPrayerTimesKey(districtId))
         if (cachedStr.isNullOrEmpty()) return emptyList()
         return try {
             jsonFormatter.decodeFromString(ListSerializer(PrayerTimeItem.serializer()), cachedStr)
@@ -80,14 +81,14 @@ class CalendarViewModel(
         if (times.isEmpty()) return
         try {
             val jsonStr = jsonFormatter.encodeToString(ListSerializer(PrayerTimeItem.serializer()), times)
-            settings.putString("cached_yearly_prayer_times_$districtId", jsonStr)
+            settings.putString(SettingsKeys.getCachedYearlyPrayerTimesKey(districtId), jsonStr)
         } catch (_: Exception) {}
     }
 
     fun loadData(forceRefresh: Boolean = false) {
         viewModelScope.launch {
-            val districtId = settings.getString("selected_district_id")
-            val locName = settings.getString("selected_location_name") ?: ""
+            val districtId = settings.getString(SettingsKeys.KEY_SELECTED_DISTRICT_ID)
+            val locName = settings.getString(SettingsKeys.KEY_SELECTED_LOCATION_NAME) ?: ""
 
             if (districtId.isNullOrEmpty()) {
                 _uiState.value = _uiState.value.copy(
@@ -123,13 +124,8 @@ class CalendarViewModel(
     }
 
     fun selectLocation(districtId: String, name: String) {
-        val oldDistrictId = settings.getString("selected_district_id")
-        if (!oldDistrictId.isNullOrEmpty()) {
-            settings.putString("cached_yearly_prayer_times_$oldDistrictId", "")
-        }
-
-        settings.putString("selected_district_id", districtId)
-        settings.putString("selected_location_name", name)
+        settings.putString(SettingsKeys.KEY_SELECTED_DISTRICT_ID, districtId)
+        settings.putString(SettingsKeys.KEY_SELECTED_LOCATION_NAME, name)
         loadData(forceRefresh = true)
     }
 

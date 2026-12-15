@@ -7,6 +7,7 @@ import com.ugurbuga.nur.data.model.Surah
 import com.ugurbuga.nur.data.model.SurahDetail
 import com.ugurbuga.nur.data.repository.QuranRepository
 import com.ugurbuga.nur.util.LocalSettings
+import com.ugurbuga.nur.util.SettingsKeys
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -72,7 +73,7 @@ class QuranViewModel(
     }
 
     private fun loadFavorites() {
-        val savedStr = settings.getString("favorite_surah_numbers") ?: ""
+        val savedStr = settings.getString(SettingsKeys.KEY_FAVORITE_SURAH_NUMBERS) ?: ""
         val favs = savedStr.split(",").mapNotNull { it.trim().toIntOrNull() }.toSet()
         _uiState.value = _uiState.value.copy(favoriteSurahNumbers = favs)
     }
@@ -85,7 +86,7 @@ class QuranViewModel(
             currentFavs.add(surahNumber)
         }
         _uiState.value = _uiState.value.copy(favoriteSurahNumbers = currentFavs)
-        settings.putString("favorite_surah_numbers", currentFavs.joinToString(","))
+        settings.putString(SettingsKeys.KEY_FAVORITE_SURAH_NUMBERS, currentFavs.joinToString(","))
     }
 
     fun loadData() {

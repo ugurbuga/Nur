@@ -69,6 +69,7 @@ import nur.shared.generated.resources.asr
 import nur.shared.generated.resources.daily_verse
 import nur.shared.generated.resources.default_city
 import nur.shared.generated.resources.dhuhr
+import nur.shared.generated.resources.ic_app_logo
 import nur.shared.generated.resources.ic_card_lines_pattern
 import nur.shared.generated.resources.ic_nested_arches
 import nur.shared.generated.resources.ic_prayer_card_pattern
@@ -321,13 +322,20 @@ fun HomeTopBar(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = "✨",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Surface(
+                modifier = Modifier.size(34.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = Color.Transparent,
+                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Image(
+                    painter = painterResource(Res.drawable.ic_app_logo),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
             Text(
                 text = "Nûr",
                 fontFamily = cormorantFont,

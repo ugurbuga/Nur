@@ -15,4 +15,8 @@
     <string name="search_district">İlçe ara...</string>
     <string name="back">Geri</string>
     <string name="clear">Temizle</string>
+    <string name="nav_vakitler">Vakitler</string>
+    <string name="nav_quran">Kur'an</string>
+    <string name="nav_qibla">Kıble</string>
+    <string name="nav_calendar">Takvim</string>
 </resources>
