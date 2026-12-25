@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -28,6 +29,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -89,158 +91,169 @@ fun App() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-            Scaffold(
-                bottomBar = {
-                    if (currentScreen !is Screen.Settings && currentScreen !is Screen.SurahDetail) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
-                            tonalElevation = 8.dp
-                        ) {
-                            NavigationBar(
-                                containerColor = Color.Transparent
-                            ) {
-                                NavigationBarItem(
-                                    icon = { Icon(Icons.Default.Schedule, contentDescription = null) },
-                                    label = { Text(stringResource(Res.string.nav_vakitler)) },
-                                    selected = currentScreen is Screen.Home,
-                                    onClick = {
-                                        if (currentScreen !is Screen.Home) {
-                                            backStack.clear()
-                                            backStack.add(Screen.Home)
-                                        }
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        indicatorColor = Color.Transparent
-                                    )
-                                )
-                                NavigationBarItem(
-                                    icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null) },
-                                    label = { Text(stringResource(Res.string.nav_quran)) },
-                                    selected = currentScreen is Screen.Quran,
-                                    onClick = {
-                                        if (currentScreen !is Screen.Quran) {
-                                            backStack.clear()
-                                            backStack.add(Screen.Quran)
-                                        }
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        indicatorColor = Color.Transparent
-                                    )
-                                )
-                                NavigationBarItem(
-                                    icon = { Icon(Icons.Default.Explore, contentDescription = null) },
-                                    label = { Text(stringResource(Res.string.nav_qibla)) },
-                                    selected = currentScreen is Screen.Qibla,
-                                    onClick = {
-                                        if (currentScreen !is Screen.Qibla) {
-                                            backStack.clear()
-                                            backStack.add(Screen.Qibla)
-                                        }
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        indicatorColor = Color.Transparent
-                                    )
-                                )
-                                NavigationBarItem(
-                                    icon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
-                                    label = { Text(stringResource(Res.string.nav_calendar)) },
-                                    selected = currentScreen is Screen.Calendar,
-                                    onClick = {
-                                        if (currentScreen !is Screen.Calendar) {
-                                            backStack.clear()
-                                            backStack.add(Screen.Calendar)
-                                        }
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        indicatorColor = Color.Transparent
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
-            ) { innerPadding ->
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
+            ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
+                        .widthIn(max = 1500.dp)
                 ) {
-                    BackHandler(enabled = backStack.size > 1) {
-                        if (backStack.size > 1) {
-                            backStack.removeAt(backStack.size - 1)
-                        }
-                    }
-
-                    when (val screen = currentScreen) {
-                        is Screen.Home -> {
-                            HomeRoute(
-                                onOpenSettings = { backStack.add(Screen.Settings) },
-                                onNavigateToVerse = { surahNum, ayahNum ->
-                                    backStack.add(Screen.SurahDetail(surahNum, ayahNum))
-                                }
-                            )
-                        }
-                        is Screen.Quran -> {
-                            QuranRoute(
-                                onSurahClick = { surahNumber ->
-                                    backStack.add(Screen.SurahDetail(surahNumber, 1))
-                                }
-                            )
-                        }
-                        is Screen.Calendar -> {
-                            CalendarRoute()
-                        }
-                        is Screen.Qibla -> {
-                            QiblaRoute()
-                        }
-                        is Screen.Settings -> {
-                            val homeUiState by homeViewModel.uiState.collectAsState()
-                            SettingsRoute(
-                                locationName = homeUiState.locationName,
-                                selectedTheme = selectedTheme,
-                                onThemeSelect = { selectedTheme = it },
-                                onLocationSelected = { districtId, name -> homeViewModel.selectLocation(districtId, name) },
-                                onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) }
-                            )
-                        }
-                        is Screen.SurahDetail -> {
-                            val quranViewModel: QuranViewModel = viewModel { QuranViewModel() }
-                            val uiState by quranViewModel.uiState.collectAsState()
-                            LaunchedEffect(screen.surahNumber, screen.targetAyahNumber) {
-                                quranViewModel.openSurahDetail(screen.surahNumber, screen.targetAyahNumber)
-                            }
-                            val detail = uiState.selectedSurahDetail
-                            SurahDetailScreen(
-                                detail = detail,
-                                targetAyahNumber = screen.targetAyahNumber,
-                                isLoadingNextPrev = uiState.isDetailLoading,
-                                onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) },
-                                onSurahSelected = { nextNum ->
-                                    quranViewModel.openSurahDetail(nextNum, 1)
-                                    if (backStack.isNotEmpty() && backStack.last() is Screen.SurahDetail) {
-                                        backStack[backStack.size - 1] = Screen.SurahDetail(nextNum, 1)
+                    Scaffold(
+                        bottomBar = {
+                            if (currentScreen !is Screen.Settings && currentScreen !is Screen.SurahDetail) {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    tonalElevation = 8.dp
+                                ) {
+                                    NavigationBar(
+                                        containerColor = Color.Transparent
+                                    ) {
+                                        NavigationBarItem(
+                                            icon = { Icon(Icons.Default.Schedule, contentDescription = null) },
+                                            label = { Text(stringResource(Res.string.nav_vakitler)) },
+                                            selected = currentScreen is Screen.Home,
+                                            onClick = {
+                                                if (currentScreen !is Screen.Home) {
+                                                    backStack.clear()
+                                                    backStack.add(Screen.Home)
+                                                }
+                                            },
+                                            colors = NavigationBarItemDefaults.colors(
+                                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                indicatorColor = Color.Transparent
+                                            )
+                                        )
+                                        NavigationBarItem(
+                                            icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null) },
+                                            label = { Text(stringResource(Res.string.nav_quran)) },
+                                            selected = currentScreen is Screen.Quran,
+                                            onClick = {
+                                                if (currentScreen !is Screen.Quran) {
+                                                    backStack.clear()
+                                                    backStack.add(Screen.Quran)
+                                                }
+                                            },
+                                            colors = NavigationBarItemDefaults.colors(
+                                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                indicatorColor = Color.Transparent
+                                            )
+                                        )
+                                        NavigationBarItem(
+                                            icon = { Icon(Icons.Default.Explore, contentDescription = null) },
+                                            label = { Text(stringResource(Res.string.nav_qibla)) },
+                                            selected = currentScreen is Screen.Qibla,
+                                            onClick = {
+                                                if (currentScreen !is Screen.Qibla) {
+                                                    backStack.clear()
+                                                    backStack.add(Screen.Qibla)
+                                                }
+                                            },
+                                            colors = NavigationBarItemDefaults.colors(
+                                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                indicatorColor = Color.Transparent
+                                            )
+                                        )
+                                        NavigationBarItem(
+                                            icon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
+                                            label = { Text(stringResource(Res.string.nav_calendar)) },
+                                            selected = currentScreen is Screen.Calendar,
+                                            onClick = {
+                                                if (currentScreen !is Screen.Calendar) {
+                                                    backStack.clear()
+                                                    backStack.add(Screen.Calendar)
+                                                }
+                                            },
+                                            colors = NavigationBarItemDefaults.colors(
+                                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                indicatorColor = Color.Transparent
+                                            )
+                                        )
                                     }
                                 }
-                            )
+                            }
+                        }
+                    ) { innerPadding ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPadding)
+                        ) {
+                            BackHandler(enabled = backStack.size > 1) {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.size - 1)
+                                }
+                            }
+
+                            when (val screen = currentScreen) {
+                                is Screen.Home -> {
+                                    HomeRoute(
+                                        onOpenSettings = { backStack.add(Screen.Settings) },
+                                        onNavigateToVerse = { surahNum, ayahNum ->
+                                            backStack.add(Screen.SurahDetail(surahNum, ayahNum))
+                                        }
+                                    )
+                                }
+                                is Screen.Quran -> {
+                                    QuranRoute(
+                                        onSurahClick = { surahNumber ->
+                                            backStack.add(Screen.SurahDetail(surahNumber, 1))
+                                        }
+                                    )
+                                }
+                                is Screen.Calendar -> {
+                                    CalendarRoute()
+                                }
+                                is Screen.Qibla -> {
+                                    QiblaRoute()
+                                }
+                                is Screen.Settings -> {
+                                    val homeUiState by homeViewModel.uiState.collectAsState()
+                                    SettingsRoute(
+                                        locationName = homeUiState.locationName,
+                                        selectedTheme = selectedTheme,
+                                        onThemeSelect = { selectedTheme = it },
+                                        onLocationSelected = { districtId, name -> homeViewModel.selectLocation(districtId, name) },
+                                        onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) }
+                                    )
+                                }
+                                is Screen.SurahDetail -> {
+                                    val quranViewModel: QuranViewModel = viewModel { QuranViewModel() }
+                                    val uiState by quranViewModel.uiState.collectAsState()
+                                    LaunchedEffect(screen.surahNumber, screen.targetAyahNumber) {
+                                        quranViewModel.openSurahDetail(screen.surahNumber, screen.targetAyahNumber)
+                                    }
+                                    val detail = uiState.selectedSurahDetail
+                                    SurahDetailScreen(
+                                        detail = detail,
+                                        targetAyahNumber = screen.targetAyahNumber,
+                                        isLoadingNextPrev = uiState.isDetailLoading,
+                                        onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) },
+                                        onSurahSelected = { nextNum ->
+                                            quranViewModel.openSurahDetail(nextNum, 1)
+                                            if (backStack.isNotEmpty() && backStack.last() is Screen.SurahDetail) {
+                                                backStack[backStack.size - 1] = Screen.SurahDetail(nextNum, 1)
+                                            }
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 }

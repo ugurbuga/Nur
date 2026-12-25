@@ -17,7 +17,7 @@ actual fun rememberUserDistance(): State<String> {
 }
 
 @Composable
-actual fun rememberQiblaLocationInfo(): State<QiblaLocationInfo> {
+actual fun rememberQiblaLocationInfo(): State<QiblaLocationInfo?> {
     return remember { mutableStateOf(QiblaLocationInfo()) }
 }
 
