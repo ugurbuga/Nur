@@ -121,6 +121,7 @@ fun SurahDetailScreen(
 ) {
     val audioPlayer = rememberAudioPlayer()
     var activePlayingIndex by remember { mutableStateOf<Int?>(null) }
+    var lastPausedIndex by remember { mutableStateOf<Int?>(null) }
     var showArabic by remember { mutableStateOf(true) }
     var showTransliteration by remember { mutableStateOf(true) }
     var showTranslation by remember { mutableStateOf(true) }
@@ -138,10 +139,24 @@ fun SurahDetailScreen(
     val hasPrev = prevNumber >= 1
     val hasNext = nextNumber <= 114
 
+    fun stopAudio() {
+        if (activePlayingIndex != null) {
+            lastPausedIndex = activePlayingIndex
+        }
+        audioPlayer.stop()
+        activePlayingIndex = null
+    }
+
     fun playAyahAtIndex(index: Int) {
         val ayah = detail?.ayahs?.getOrNull(index) ?: return
         val audioUrl = ayah.audioUrl
             ?: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/${detail.surah.number}.mp3"
+
+        if (activePlayingIndex == index) {
+            stopAudio()
+            return
+        }
+
         activePlayingIndex = index
         audioPlayer.play(
             url = audioUrl,
@@ -151,6 +166,7 @@ fun SurahDetailScreen(
                     playAyahAtIndex(nextIndex)
                 } else {
                     activePlayingIndex = null
+                    lastPausedIndex = null
                 }
             }
         )
@@ -158,10 +174,10 @@ fun SurahDetailScreen(
 
     fun togglePlayAll() {
         if (activePlayingIndex != null) {
-            audioPlayer.stop()
-            activePlayingIndex = null
+            stopAudio()
         } else {
-            playAyahAtIndex(0)
+            val startIndex = lastPausedIndex ?: 0
+            playAyahAtIndex(startIndex)
         }
     }
 
@@ -172,6 +188,8 @@ fun SurahDetailScreen(
     }
 
     LaunchedEffect(detail?.surah?.number, targetAyahNumber) {
+        stopAudio()
+        lastPausedIndex = null
         if (detail != null && targetAyahNumber > 1 && detail.ayahs.isNotEmpty()) {
             val targetIndex = (targetAyahNumber - 1).coerceIn(0, detail.ayahs.size - 1)
             listState.scrollToItem(targetIndex)
@@ -235,7 +253,7 @@ fun SurahDetailScreen(
                     translationFontSize = translationFontSize,
                     audioPlayer = audioPlayer,
                     onPlayAyah = { idx -> playAyahAtIndex(idx) },
-                    onStopAudio = { activePlayingIndex = null }
+                    onStopAudio = { stopAudio() }
                 )
 
                 AudioPlayerCard(
@@ -252,7 +270,7 @@ fun SurahDetailScreen(
                 nextNumber = nextNumber,
                 cormorantFont = cormorantFont,
                 audioPlayer = audioPlayer,
-                onStopAudio = { activePlayingIndex = null },
+                onStopAudio = { stopAudio() },
                 onSurahSelected = onSurahSelected
             )
         }
