@@ -596,7 +596,7 @@ fun DailyVerseCard(
                 painter = painterResource(Res.drawable.ic_card_lines_pattern),
                 contentDescription = null,
                 modifier = Modifier
-                    .fillMaxSize()
+                    .matchParentSize()
                     .clip(RoundedCornerShape(24.dp)),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
             )

@@ -69,11 +69,6 @@ sealed class Screen {
 @Composable
 @Preview
 fun App() {
-    remember {
-        try {
-            com.ugurbuga.previo.runtime.GeneratedPreviewRegistry_com_ugurbuga_nur_ui_screens.touch()
-        } catch (_: Exception) {}
-    }
 
     var selectedTheme by remember { mutableStateOf(ThemeOption.SYSTEM) }
     val systemInDark = isSystemInDarkTheme()
