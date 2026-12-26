@@ -189,9 +189,15 @@ fun SurahDetailScreen(
 
     LaunchedEffect(detail?.surah?.number, targetAyahNumber) {
         stopAudio()
-        lastPausedIndex = null
+        if (targetAyahNumber > 1) {
+            val targetIndex = (targetAyahNumber - 1)
+            lastPausedIndex = targetIndex
+        } else {
+            lastPausedIndex = null
+        }
         if (detail != null && targetAyahNumber > 1 && detail.ayahs.isNotEmpty()) {
             val targetIndex = (targetAyahNumber - 1).coerceIn(0, detail.ayahs.size - 1)
+            lastPausedIndex = targetIndex
             listState.scrollToItem(targetIndex)
         }
     }
