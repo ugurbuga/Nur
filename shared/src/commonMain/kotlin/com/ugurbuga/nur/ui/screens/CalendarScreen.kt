@@ -300,7 +300,7 @@ fun SelectedMonthHeader(
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
-                    text = locationName.ifBlank { stringResource(Res.string.default_city) },
+                    text = locationName.ifBlank { stringResource(Res.string.select_location) },
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -332,117 +332,103 @@ fun ColumnScope.PrayerScheduleTable(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(8.dp),
+                .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            val tableHorizontalScrollState = rememberScrollState()
-
-            Column(
+            Row(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .horizontalScroll(tableHorizontalScrollState)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            shape = RoundedCornerShape(10.dp)
-                        )
-                        .padding(vertical = 8.dp, horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(Res.string.day_column),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 10.5.sp,
-                        maxLines = 1,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.width(52.dp)
+                    .fillMaxWidth()
+                    .background(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(10.dp)
                     )
+                    .padding(vertical = 8.dp, horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(Res.string.day_column),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1.5f)
+                )
 
-                    Spacer(modifier = Modifier.weight(1f))
+                Text(text = stringResource(Res.string.imsak), fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(text = stringResource(Res.string.sunrise), fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(text = stringResource(Res.string.dhuhr), fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(text = stringResource(Res.string.asr), fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(text = stringResource(Res.string.maghrib), fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(text = stringResource(Res.string.isha), fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+            }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(text = stringResource(Res.string.imsak), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                        Text(text = stringResource(Res.string.sunrise), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                        Text(text = stringResource(Res.string.dhuhr), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                        Text(text = stringResource(Res.string.asr), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                        Text(text = stringResource(Res.string.maghrib), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                        Text(text = stringResource(Res.string.isha), fontWeight = FontWeight.Bold, fontSize = 10.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
+            Spacer(modifier = Modifier.height(2.dp))
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(0.dp)
+            ) {
+                items((1..daysInSelectedMonth).toList(), key = { it }) { dayNum ->
+                    val dayStr = if (dayNum < 10) "0$dayNum" else "$dayNum"
+                    val monthStr = if (uiState.currentMonth < 10) "0${uiState.currentMonth}" else "${uiState.currentMonth}"
+                    val targetDateKisa = "$dayStr.$monthStr.${uiState.currentYear}"
+
+                    val prayerItem = uiState.monthlyPrayerTimes.firstOrNull { it.gregorianDateShort == targetDateKisa }
+                    val isToday = targetDateKisa == uiState.todayDateStr
+
+                    val dayOfWeekOrdinal = remember(uiState.currentYear, uiState.currentMonth, dayNum) {
+                        try {
+                            LocalDate(uiState.currentYear, uiState.currentMonth, dayNum).dayOfWeek.ordinal
+                        } catch (_: Exception) {
+                            0
+                        }
                     }
-                }
+                    val dayOfWeekStr = stringResource(getDayOfWeekResource(dayOfWeekOrdinal))
 
-                Spacer(modifier = Modifier.height(4.dp))
+                    val rowBgColor = when {
+                        isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                        dayNum % 2 == 0 -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
+                        else -> Color.Transparent
+                    }
 
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(0.dp)
-                ) {
-                    items((1..daysInSelectedMonth).toList(), key = { it }) { dayNum ->
-                        val dayStr = if (dayNum < 10) "0$dayNum" else "$dayNum"
-                        val monthStr = if (uiState.currentMonth < 10) "0${uiState.currentMonth}" else "${uiState.currentMonth}"
-                        val targetDateKisa = "$dayStr.$monthStr.${uiState.currentYear}"
-
-                        val prayerItem = uiState.monthlyPrayerTimes.firstOrNull { it.gregorianDateShort == targetDateKisa }
-                        val isToday = targetDateKisa == uiState.todayDateStr
-
-                        val dayOfWeekOrdinal = remember(uiState.currentYear, uiState.currentMonth, dayNum) {
-                            try {
-                                LocalDate(uiState.currentYear, uiState.currentMonth, dayNum).dayOfWeek.ordinal
-                            } catch (_: Exception) {
-                                0
-                            }
-                        }
-                        val dayOfWeekStr = stringResource(getDayOfWeekResource(dayOfWeekOrdinal))
-
-                        val rowBgColor = when {
-                            isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-                            dayNum % 2 == 0 -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
-                            else -> Color.Transparent
-                        }
-
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(4.dp),
-                            color = rowBgColor
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(4.dp),
+                        color = rowBgColor
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 7.dp, horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                modifier = Modifier.padding(vertical = 7.dp, horizontal = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "$dayStr $dayOfWeekStr",
-                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
-                                    fontSize = 11.sp,
-                                    maxLines = 1,
-                                    color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.width(52.dp)
-                                )
-
-                                Spacer(modifier = Modifier.weight(1f))
-
-                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    val dashFallback = "—"
-                                    val cellTextColor = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                    val cellFontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
-
-                                    Text(text = prayerItem?.fajr?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                    Text(text = prayerItem?.sunrise?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                    Text(text = prayerItem?.dhuhr?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                    Text(text = prayerItem?.asr?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                    Text(text = prayerItem?.maghrib?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                    Text(text = prayerItem?.isha?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.width(42.dp), textAlign = TextAlign.Center)
-                                }
-                            }
-                        }
-
-                        if (dayNum < daysInSelectedMonth) {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
-                                thickness = 0.5.dp
+                            Text(
+                                text = "$dayStr $dayOfWeekStr",
+                                fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1.5f)
                             )
+
+                            val dashFallback = "—"
+                            val cellTextColor = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            val cellFontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
+
+                            Text(text = prayerItem?.fajr?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                            Text(text = prayerItem?.sunrise?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                            Text(text = prayerItem?.dhuhr?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                            Text(text = prayerItem?.asr?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                            Text(text = prayerItem?.maghrib?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                            Text(text = prayerItem?.isha?.ifBlank { dashFallback } ?: dashFallback, fontSize = 11.sp, fontWeight = cellFontWeight, color = cellTextColor, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                         }
+                    }
+
+                    if (dayNum < daysInSelectedMonth) {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
+                            thickness = 0.5.dp
+                        )
                     }
                 }
             }

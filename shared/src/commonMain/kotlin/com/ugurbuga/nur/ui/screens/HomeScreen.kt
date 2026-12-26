@@ -369,7 +369,7 @@ fun HomeTopBar(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = locationName.ifBlank { stringResource(Res.string.default_city) },
+                        text = locationName.ifBlank { stringResource(Res.string.select_location) },
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface

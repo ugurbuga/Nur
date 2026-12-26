@@ -3,6 +3,7 @@ package com.ugurbuga.nur
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -97,8 +98,9 @@ fun App() {
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxHeight()
                         .widthIn(max = 1500.dp)
+                        .fillMaxWidth()
                 ) {
                     Scaffold(
                         bottomBar = {

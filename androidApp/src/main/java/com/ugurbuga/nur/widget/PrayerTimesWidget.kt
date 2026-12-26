@@ -123,7 +123,7 @@ class PrayerTimesWidget : GlanceAppWidget() {
         AndroidContext.context = context.applicationContext
         val settings = LocalSettings()
         val districtId = settings.getString(SettingsKeys.KEY_SELECTED_DISTRICT_ID)
-        val locationName = settings.getString(SettingsKeys.KEY_SELECTED_LOCATION_NAME) ?: "İstanbul"
+        val locationName = settings.getString(SettingsKeys.KEY_SELECTED_LOCATION_NAME) ?: ""
 
         var todayItem: PrayerTimeItem? = null
         var tomorrowItem: PrayerTimeItem? = null
@@ -280,7 +280,7 @@ fun WidgetContent(
                     )
                     Spacer(modifier = GlanceModifier.defaultWeight())
                     Text(
-                        text = locationName,
+                        text = locationName.ifBlank { "Konum Seç" },
                         style = TextStyle(
                             color = ColorProvider(day = textColor.copy(alpha = 0.85f), night = textColor.copy(alpha = 0.85f)),
                             fontSize = 13.sp,
